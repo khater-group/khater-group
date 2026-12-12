@@ -5,7 +5,6 @@ import PageBanner from '@/components/molecules/PageBanner';
 import ClientsSection from '@/components/organisms/home/ClientsSection';
 import AmaalaSpotlightSection from '@/components/organisms/news-clients/AmaalaSpotlightSection';
 import ClientSectorsSection from '@/components/organisms/news-clients/ClientSectorsSection';
-import GlobalPartnersSection from '@/components/organisms/news-clients/GlobalPartnersSection';
 import NewsMilestonesSection from '@/components/organisms/news-clients/NewsMilestonesSection';
 import RegionalPresenceSection from '@/components/organisms/news-clients/RegionalPresenceSection';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
@@ -13,14 +12,14 @@ import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 export const metadata: Metadata = buildMetadata({
   title: 'News & Clients',
   description:
-    'Discover Khater Group global manufacturing alliances, Vision 2030 Red Sea Global Amaala Triple Bay spotlight, regional presence across Egypt & Saudi Arabia, and 36+ institutional clients.',
+    'Discover Khater Group Vision 2030 Red Sea Global Amaala Triple Bay spotlight, regional presence across Egypt & Saudi Arabia, latest milestones, and 36+ institutional clients.',
   path: '/news-clients',
   keywords: [
     'Khater Group clients',
     'Amaala Triple Bay Khater',
     'Red Sea Global',
-    'Khater Group partners',
-    'Jeddah Egypt offices',
+    'Khater Group news',
+    'Riyadh Egypt offices',
   ],
 });
 
@@ -38,7 +37,7 @@ export default function NewsClientsPage() {
         image={newsClientsBanner}
         eyebrow="News & Clients"
         title="Global Alliances. Landmark Milestones."
-        description="From Saudi Vision 2030 destinations with Red Sea Global to 40+ years of accredited European and American engineering partnerships across Egypt and MENA."
+        description="From Saudi Vision 2030 destinations with Red Sea Global to 40+ years of landmark venues and 36+ institutional clients across Egypt and MENA."
         breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'News & Clients' }]}
         zoom
       />
@@ -46,7 +45,6 @@ export default function NewsClientsPage() {
       <AmaalaSpotlightSection />
       <RegionalPresenceSection />
       <ClientSectorsSection />
-      <GlobalPartnersSection />
       <NewsMilestonesSection />
       <ClientsSection />
     </>

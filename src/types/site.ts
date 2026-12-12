@@ -10,9 +10,15 @@ export interface DivisionInfo {
   markTriangle: AssetSource;
 }
 
+export interface NavSubLinkItem {
+  to: string;
+  label: string;
+  subtitle?: string;
+}
+
 export interface NavLinkItem {
   to?: string;
-  type?: 'businesses';
+  type?: 'about' | 'businesses';
   label: string;
 }
 

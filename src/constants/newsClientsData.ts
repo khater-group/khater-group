@@ -21,7 +21,7 @@ export const FLAGSHIP_AMAALA: FlagshipAmaala = {
     'Official Approved Vendor qualification with Red Sea Global',
     'First three sports infrastructure contracts secured at Amaala Triple Bay',
     'Ultra-luxury regenerative tourism destination aligned with Saudi Vision 2030',
-    'Backed on-ground by Khater Jeddah Office & exclusive KSA partner Advanced Sports Technologies',
+    'Backed on-ground by Khater Riyadh Office & exclusive KSA partner Advanced Sports Technologies',
   ],
   image: AMAALA_OFFICIAL_IMAGE,
 };
@@ -33,7 +33,7 @@ export const REGIONAL_PRESENCE: RegionalPresenceData = {
     'Founded in Egypt in 1987, Khater Group delivers turnkey sports, aquatic, play, landscape, and arena technology infrastructure across the Middle East and Africa—supported by dedicated regional offices and exclusive in-kingdom representation.',
   stats: [
     { value: '1987', label: 'Established in Egypt' },
-    { value: '2', label: 'Regional Hubs (Cairo & Jeddah)' },
+    { value: '2', label: 'Regional Hubs (Cairo & Riyadh)' },
     { value: '12+', label: 'Global Manufacturing Partners' },
     { value: '5', label: 'Integrated Sectors' },
   ],
@@ -47,8 +47,8 @@ export const REGIONAL_PRESENCE: RegionalPresenceData = {
     {
       role: 'Regional Office',
       country: 'Saudi Arabia',
-      entity: 'Khater Sports — Jeddah Branch',
-      address: '3729 Khalid Ibn Luaai, Jeddah, Kingdom of Saudi Arabia',
+      entity: 'Khater Sports — Riyadh Branch',
+      address: 'Riyadh, Kingdom of Saudi Arabia',
     },
   ],
   exclusiveAgent: {
@@ -290,13 +290,13 @@ export const NEWS_STORIES: NewsStory[] = [
     body: [
       'Khater Sports officially announced its accreditation as an Approved Vendor with Red Sea Global, one of the flagship regenerative tourism developers driving Saudi Arabia’s Vision 2030.',
       'Following rigorous technical qualification, Khater secured its first three contracts for the iconic Amaala Triple Bay Project—delivering international-grade sports infrastructure and turnkey athletic environments tailored to ultra-luxury coastal sustainability standards.',
-      'Operations in the Kingdom are backed directly by Khater’s Jeddah presence (3729 Khalid Ibn Luaai, Jeddah) and exclusive local partner Advanced Sports Technologies, enabling rapid on-ground engineering and delivery across Saudi Arabia.',
+      'Operations in the Kingdom are backed directly by Khater’s Riyadh presence and exclusive local partner Advanced Sports Technologies, enabling rapid on-ground engineering and delivery across Saudi Arabia.',
     ],
     keyFacts: [
       'Approved Vendor qualification with Red Sea Global',
       'First 3 contracts secured at Amaala Triple Bay',
       'Aligned with Saudi Vision 2030 sustainability standards',
-      'Supported by Khater Jeddah Office & KSA local agency',
+      'Supported by Khater Riyadh Office & KSA local agency',
     ],
     image: AMAALA_OFFICIAL_IMAGE,
     isOfficialPoster: true,
@@ -344,21 +344,21 @@ export const NEWS_STORIES: NewsStory[] = [
     image: un('photo-1515703407324-5f753afd8be8'),
   },
   {
-    id: 'ksa-jeddah-expansion',
+    id: 'ksa-riyadh-expansion',
     featured: false,
     category: 'Regional Expansion',
     tag: 'GCC Footprint',
-    location: 'Jeddah, Saudi Arabia',
+    location: 'Riyadh, Saudi Arabia',
     division: 'Khater Group',
-    title: 'Expanding Across Saudi Arabia Through Dedicated Jeddah Office & Exclusive Local Agency',
+    title: 'Expanding Across Saudi Arabia Through Dedicated Riyadh Office & Exclusive Local Agency',
     excerpt:
-      'Strengthening direct engineering presence in the Gulf with our Jeddah office and exclusive Saudi partner Advanced Sports Technologies.',
+      'Strengthening direct engineering presence in the Gulf with our Riyadh office and exclusive Saudi partner Advanced Sports Technologies.',
     body: [
-      'Building on over 40 years of market leadership since 1987 in Egypt, Khater has expanded its regional footprint into Saudi Arabia with a dedicated office in Jeddah (Khalid Ibn Luaai) and an exclusive local agency with Advanced Sports Technologies (شركة تقنيات الرياضات المتطورة للمشاريع).',
+      'Building on over 40 years of market leadership since 1987 in Egypt, Khater has expanded its regional footprint into Saudi Arabia with a dedicated office in Riyadh and an exclusive local agency with Advanced Sports Technologies (شركة تقنيات الرياضات المتطورة للمشاريع).',
       'The regional hub brings all five specialized Khater Group sectors—Sports, Play, Scapes, Tech, and Aquatics—closer to giga-projects, clubs, schools, and developers across the Middle East and Africa.',
     ],
     keyFacts: [
-      'Physical office presence in Jeddah, Saudi Arabia',
+      'Physical office presence in Riyadh, Saudi Arabia',
       'Exclusive local agency: Advanced Sports Technologies',
       'Direct regional support across MENA & Africa',
     ],

@@ -14,15 +14,32 @@ import techMarkMain from '@/assets/logos/khater-tech-main.png';
 import techMarkTriangle from '@/assets/logos/khater-tech-triangle.png';
 import aquaticsMarkMain from '@/assets/logos/khater-aquatics-main.png';
 import aquaticsMarkTriangle from '@/assets/logos/khater-aquatics-triangle.png';
-import type { DivisionInfo, LanguageOption, NavLinkItem } from '@/types/site';
+import type {
+  DivisionInfo,
+  LanguageOption,
+  NavLinkItem,
+  NavSubLinkItem,
+} from '@/types/site';
 
 export const SITE_NAME = 'Khater Group';
 
 export const GROUP_LOGO = groupLogo;
 
-// Main navigation (the "Our Businesses" dropdown is built from DIVISIONS)
+// Dropdown links under "About Us"
+export const ABOUT_MENU_LINKS: NavSubLinkItem[] = [
+  {
+    to: '/about',
+    label: 'About',
+  },
+  {
+    to: '/partners',
+    label: 'Partners & Brands',
+  },
+];
+
+// Main navigation ("About Us" & "Our Businesses" open dropdown menus)
 export const NAV_LINKS: NavLinkItem[] = [
-  { to: '/about', label: 'About Us' },
+  { type: 'about', label: 'About Us' },
   { type: 'businesses', label: 'Our Businesses' },
   { to: '/projects', label: 'Projects' },
   { to: '/news-clients', label: 'News & Clients' },

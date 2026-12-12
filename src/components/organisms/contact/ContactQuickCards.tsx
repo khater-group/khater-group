@@ -17,10 +17,10 @@ const QUICK_CARDS = [
     icon: MapPin,
   },
   {
-    id: 'jeddah',
+    id: 'riyadh',
     tag: 'Regional Office',
-    title: 'Jeddah KSA Hub',
-    description: '3729 Khalid Ibn Luai 7480, Jeddah, Saudi Arabia',
+    title: 'Riyadh KSA Hub',
+    description: 'Riyadh, Kingdom of Saudi Arabia',
     phone: '+20 100 120 4191',
     phoneHref: 'tel:+201001204191',
     secondaryPhone: 'Sun – Thu: 8:30 AM – 4:30 PM',

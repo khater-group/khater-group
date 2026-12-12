@@ -10,7 +10,7 @@ const MARKER_COLOR = '#B3B3B3';
 
 const LOCATIONS = [
   { name: 'Egypt HQ', lat: 26.8, lon: 30.8, phase: 0 },
-  { name: 'Saudi Arabia', lat: 23.5, lon: 42.0, phase: 1.1 },
+  { name: 'Saudi Arabia', lat: 24.7, lon: 46.7, phase: 1.1 },
 ];
 
 const ORBITS = [

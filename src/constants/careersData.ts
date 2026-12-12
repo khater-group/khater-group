@@ -411,6 +411,5 @@ export const LOCATIONS_LIST: string[] = [
   'Alexandria',
   'Red Sea / Coastal Sites',
   'Riyadh, Saudi Arabia',
-  'Jeddah, Saudi Arabia',
   'Other / Willing to Relocate',
 ];

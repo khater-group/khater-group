@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import JsonLd from '@/components/atoms/JsonLd';
 import AboutSection from '@/components/organisms/home/AboutSection';
+import ChampionshipsSection from '@/components/organisms/home/ChampionshipsSection';
 import ClientsSection from '@/components/organisms/home/ClientsSection';
 import GlobalPresence from '@/components/organisms/home/GlobalPresence';
 import Hero from '@/components/organisms/home/Hero';
@@ -37,6 +38,7 @@ export default function EgyptHomePage() {
       <AboutSection />
       <ServicesSection />
       <GlobalPresence />
+      <ChampionshipsSection />
       <ClientsSection />
     </>
   );

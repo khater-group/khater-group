@@ -108,18 +108,27 @@ export default function WhatWeDo() {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-out motion-reduce:transition-none ${
-                    on ? 'scale-105 grayscale-0' : 'scale-100 grayscale'
+                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out motion-reduce:transition-none ${
+                    on ? 'scale-105' : 'scale-100'
                   }`}
                 />
+                {/* PageBanner-style dark scrims when inactive; active panel shows natural photo */}
                 <div
-                  className={`absolute inset-0 bg-black transition-opacity duration-700 ${
-                    on ? 'opacity-0' : 'opacity-45'
+                  className={`pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.55)_50%,rgba(0,0,0,0.2)_100%)] transition-opacity duration-500 ${
+                    on ? 'opacity-0' : 'opacity-100'
                   }`}
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/30"
+                  className={`pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.6)_0%,transparent_30%,transparent_55%,rgba(0,0,0,0.75)_100%)] transition-opacity duration-500 ${
+                    on ? 'opacity-0' : 'opacity-100'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent transition-opacity duration-500 ${
+                    on ? 'opacity-100' : 'opacity-0'
+                  }`}
                   aria-hidden="true"
                 />
 

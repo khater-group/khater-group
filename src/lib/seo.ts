@@ -23,10 +23,11 @@ export function buildMetadata({
   image = DEFAULT_OG_IMAGE,
 }: PageSeoInput): Metadata {
   const canonical = path === '/' ? '/' : path;
-  const fullTitle = path === '/' ? title : `${title} | ${SITE_NAME}`;
+  const useAbsolute = path === '/' || title.startsWith(SITE_NAME);
+  const fullTitle = useAbsolute ? title : `${title} | ${SITE_NAME}`;
 
   return {
-    title,
+    title: useAbsolute ? { absolute: title } : title,
     description,
     keywords,
     alternates: {
@@ -71,8 +72,8 @@ export function organizationJsonLd() {
       },
       {
         '@type': 'PostalAddress',
-        streetAddress: '3729 Khalid Ibn Luai 7480',
-        addressLocality: 'Jeddah',
+        streetAddress: 'Riyadh',
+        addressLocality: 'Riyadh',
         addressCountry: 'SA',
       },
     ],
@@ -104,5 +105,33 @@ export function faqJsonLd(faqs: Array<{ question: string; answer: string }>) {
         text: faq.answer,
       },
     })),
+  };
+}
+
+export function gatewayJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Khater — Khater Sports (KSA) & Khater Group (Egypt)',
+    url: SITE_URL,
+    description:
+      'Choose your regional destination: Khater Sports Saudi Arabia (KSA) for championship sports infrastructure or Khater Group Egypt (EG) across Sports, Play, Scapes, Tech, and Aquatics.',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Khater Sports Saudi Arabia (KSA)',
+          url: `${SITE_URL}/ksa`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Khater Group Egypt (EG)',
+          url: `${SITE_URL}/eg`,
+        },
+      ],
+    },
   };
 }

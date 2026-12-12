@@ -104,17 +104,22 @@ export default function WhyChoose() {
                 aria-hidden="true"
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover grayscale transition duration-700 ease-out group-hover:grayscale-0 motion-reduce:transition-none ${
+                className={`absolute inset-0 h-full w-full object-cover transition duration-700 ease-out motion-reduce:transition-none ${
                   i === active ? 'scale-100 opacity-100' : 'scale-110 opacity-0'
                 }`}
               />
             ))}
+            {/* PageBanner-style dark scrims; fade on hover to show natural photo */}
             <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.42)_50%,rgba(0,0,0,0.15)_100%)] transition-opacity duration-500 ease-out group-hover:opacity-0"
               aria-hidden="true"
             />
-            <p className="absolute bottom-6 left-7 font-mono text-xs tabular-nums tracking-[0.2em] text-white">
-              {pad(active + 1)} <span className="text-white/60">/ {pad(n)}</span>
+            <div
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,transparent_30%,transparent_55%,rgba(0,0,0,0.72)_100%)] transition-opacity duration-500 ease-out group-hover:opacity-0"
+              aria-hidden="true"
+            />
+            <p className="absolute bottom-6 left-7 z-10 font-mono text-xs tabular-nums tracking-[0.2em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+              {pad(active + 1)} <span className="text-white/70">/ {pad(n)}</span>
             </p>
           </div>
 

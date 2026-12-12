@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Container from '@/components/atoms/Container';
 import Logo from '@/components/atoms/Logo';
-import { DIVISIONS, LANGUAGES, NAV_LINKS } from '@/constants/site';
+import { ABOUT_MENU_LINKS, DIVISIONS, LANGUAGES, NAV_LINKS } from '@/constants/site';
 import { resolveAssetSrc } from '@/lib/assets';
 
 const Chevron = () => (
@@ -83,40 +83,85 @@ export default function Navbar() {
         {/* Desktop */}
         <div className="hidden items-center gap-9 xl:flex">
           <nav className="flex items-center gap-9" aria-label="Primary navigation">
-            {NAV_LINKS.map((l) =>
-              l.type === 'businesses' ? (
-                <Dropdown
-                  key="businesses"
-                  trigger={
-                    <button
-                      type="button"
-                      className="flex items-center gap-2 py-1 text-[15px] text-white opacity-90 transition-opacity hover:opacity-100"
-                    >
-                      {l.label}
-                      <Chevron />
-                    </button>
-                  }
-                >
-                  <ul>
-                    {DIVISIONS.map((d) => (
-                      <li key={d.slug}>
-                        <Link
-                          href={`/businesses/${d.slug}`}
-                          className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                        >
-                          <img src={resolveAssetSrc(d.logo)} alt="" className="h-5 w-auto object-contain" />
-                          Khater {d.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </Dropdown>
-              ) : (
+            {NAV_LINKS.map((l) => {
+              if (l.type === 'about') {
+                const aboutActive = isRouteActive('/about') || isRouteActive('/partners');
+                return (
+                  <Dropdown
+                    key="about"
+                    width="w-60"
+                    trigger={
+                      <button
+                        type="button"
+                        className={`relative flex items-center gap-2 py-1 text-[15px] text-white transition-opacity duration-300 after:absolute after:-bottom-0.5 after:left-0 after:h-px after:bg-white after:transition-all after:duration-300 ${
+                          aboutActive
+                            ? 'after:w-full'
+                            : 'opacity-90 after:w-0 hover:opacity-100 hover:after:w-full'
+                        }`}
+                      >
+                        {l.label}
+                        <Chevron />
+                      </button>
+                    }
+                  >
+                    <ul>
+                      {ABOUT_MENU_LINKS.map((item) => {
+                        const active = isRouteActive(item.to);
+                        return (
+                          <li key={item.to}>
+                            <Link
+                              href={item.to}
+                              className={`block rounded-lg px-4 py-3 text-sm transition-colors hover:bg-white/10 hover:text-white ${
+                                active ? 'bg-white/10 text-white' : 'text-white/80'
+                              }`}
+                            >
+                              {item.label}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </Dropdown>
+                );
+              }
+
+              if (l.type === 'businesses') {
+                return (
+                  <Dropdown
+                    key="businesses"
+                    trigger={
+                      <button
+                        type="button"
+                        className="flex items-center gap-2 py-1 text-[15px] text-white opacity-90 transition-opacity hover:opacity-100"
+                      >
+                        {l.label}
+                        <Chevron />
+                      </button>
+                    }
+                  >
+                    <ul>
+                      {DIVISIONS.map((d) => (
+                        <li key={d.slug}>
+                          <Link
+                            href={`/businesses/${d.slug}`}
+                            className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                          >
+                            <img src={resolveAssetSrc(d.logo)} alt="" className="h-5 w-auto object-contain" />
+                            Khater {d.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </Dropdown>
+                );
+              }
+
+              return (
                 <Link key={l.to} href={l.to!} className={linkCls(isRouteActive(l.to!))}>
                   {l.label}
                 </Link>
-              )
-            )}
+              );
+            })}
           </nav>
 
           <span className="h-10 w-px bg-white/40" aria-hidden="true" />
@@ -193,6 +238,22 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="max-h-[calc(100svh-88px)] overflow-y-auto border-t border-white/10 bg-black xl:hidden">
           <Container className="flex flex-col py-6">
+            <p className="mb-2 mt-2 text-xs uppercase tracking-[0.28em] text-brand-charcoal">About Us</p>
+            {ABOUT_MENU_LINKS.map((item) => {
+              const active = isRouteActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  href={item.to}
+                  className={`border-b border-white/10 py-3.5 text-lg tracking-[-0.02em] ${
+                    active ? 'font-semibold text-white' : 'font-light text-white/80'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
             {NAV_LINKS.filter((l) => l.to).map((l) => {
               const active = isRouteActive(l.to!);
               return (

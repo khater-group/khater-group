@@ -211,7 +211,7 @@ export default function Footer() {
                 Namaa Building Ramsis Ext. St. Nasr City, Cairo - Egypt
               </ContactRow>
               <ContactRow icon={MapPin}>
-                3729 Khalid Ibn Luai 7480, Jeddah - Saudi Arabia
+                Riyadh - Kingdom of Saudi Arabia
               </ContactRow>
             </div>
           </div>

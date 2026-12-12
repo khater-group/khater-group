@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/eg`, lastModified, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${SITE_URL}/ksa`, lastModified, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE_URL}/partners`, lastModified, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/projects`, lastModified, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/news-clients`, lastModified, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/careers`, lastModified, changeFrequency: 'weekly', priority: 0.8 },

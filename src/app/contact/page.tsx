@@ -12,12 +12,12 @@ import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from '@/lib/seo';
 export const metadata: Metadata = buildMetadata({
   title: 'Contact Us',
   description:
-    'Contact Khater Group in Cairo or Jeddah to discuss RFPs, turnkey sports stadiums, playgrounds, landscape masterplans, arena electronics, or Olympic swimming pools.',
+    'Contact Khater Group in Cairo or Riyadh to discuss RFPs, turnkey sports stadiums, playgrounds, landscape masterplans, arena electronics, or Olympic swimming pools.',
   path: '/contact',
   keywords: [
     'Contact Khater Group',
     'Khater Group Cairo Nasr City',
-    'Khater Group Jeddah',
+    'Khater Group Riyadh',
     'RFP sports infrastructure Egypt',
   ],
 });

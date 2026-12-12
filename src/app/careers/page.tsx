@@ -18,7 +18,7 @@ export const metadata: Metadata = buildMetadata({
     'Khater Group careers',
     'engineering jobs Egypt',
     'sports construction jobs',
-    'landscape architect Cairo Jeddah',
+    'landscape architect Cairo Riyadh',
   ],
 });
 

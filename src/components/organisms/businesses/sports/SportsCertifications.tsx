@@ -6,6 +6,7 @@ import fibaLogo from '@/assets/businesses/sports/federations/fiba.svg';
 import squashLogo from '@/assets/businesses/sports/federations/world_squash.svg';
 import aquaticsLogo from '@/assets/businesses/sports/federations/world_aquatics.svg';
 import dinEnLogo from '@/assets/businesses/sports/federations/din_en.svg';
+import isoLogo from '@/assets/businesses/sports/federations/iso.svg';
 import HoverVideoCard from '@/components/atoms/HoverVideoCard';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 
@@ -92,6 +93,15 @@ const CERTIFICATIONS: FederationCert[] = [
     benchmark: 'CEN / DIN Verified Compliance',
     text: 'European safety compliance governing slip resistance, shock absorption, and durability.',
   },
+  {
+    id: 'iso',
+    logo: isoLogo,
+    name: 'ISO Certified Systems',
+    subtitle: 'Quality, Environment & Safety',
+    scope: 'ISO 9001 · ISO 14001 · ISO 45001',
+    benchmark: 'Audited Turnkey Compliance',
+    text: 'Certified management systems governing engineering quality assurance, environmental practices, and on-site safety.',
+  },
 ];
 
 export default function SportsCertifications() {
@@ -116,7 +126,7 @@ export default function SportsCertifications() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {CERTIFICATIONS.map((cert) => (
             <HoverVideoCard
               key={cert.id}
