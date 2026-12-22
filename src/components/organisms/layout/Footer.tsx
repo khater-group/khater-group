@@ -18,7 +18,9 @@ import aquaticsLogo from '@/assets/logos/khater-aquatics.png';
 import techLogo from '@/assets/logos/khater-tech.png';
 import scapesLogo from '@/assets/logos/khater-scapes.png';
 import playLogo from '@/assets/logos/khater-play.png';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc } from '@/lib/assets';
+import { getServerLang } from '@/lib/i18n-server';
 
 const services = [
   { name: 'Sports', logo: sportsLogo },
@@ -119,7 +121,7 @@ function ContactRow({
       </span>
       {href && (
         <ArrowUpRight
-          className="ml-auto shrink-0 text-white/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white/80"
+          className="ms-auto shrink-0 text-white/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100 group-hover:text-white/80"
           size={15}
           aria-hidden="true"
         />
@@ -138,13 +140,16 @@ function ContactRow({
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
   const year = new Date().getFullYear();
+  const lang = await getServerLang();
+  const t = getTranslations(lang);
+  const isAr = lang === 'ar';
 
   return (
     <footer className="relative isolate overflow-hidden border-t border-white/10 bg-[#101010] text-white">
-      <div className="pointer-events-none absolute -right-28 -top-36 -z-10 h-80 w-80 rounded-full bg-sports/10 blur-[110px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-0 left-0 -z-10 h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute -end-28 -top-36 -z-10 h-80 w-80 rounded-full bg-sports/10 blur-[110px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-0 start-0 -z-10 h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent" aria-hidden="true" />
 
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-x-10 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.72fr_1.28fr_1fr] lg:gap-x-12 lg:py-[4.5rem]">
@@ -154,91 +159,114 @@ export default function Footer() {
                 <img src={resolveAssetSrc(brandMark)} alt="" className="h-7 w-7 object-contain" />
               </span>
               <span className="text-[22px] font-medium tracking-[-0.045em] text-white">
-                Khater <span className="text-white/60 transition group-hover:text-white">Group</span>
+                {isAr ? (
+                  <>
+                    مجموعة <span className="text-white/60 transition group-hover:text-white">خاطر</span>
+                  </>
+                ) : (
+                  <>
+                    Khater <span className="text-white/60 transition group-hover:text-white">Group</span>
+                  </>
+                )}
               </span>
             </Link>
 
             <p className="mt-6 max-w-[19rem] text-sm leading-7 text-white/60">
-              We aim to make people fitter by providing specialized sports solutions that improve community well-being.
+              {t.footer.mission}
             </p>
 
             <div className="mt-7">
-              <FooterLabel>Follow Khater Group</FooterLabel>
+              <FooterLabel>{t.footer.follow}</FooterLabel>
               <SocialLinks />
             </div>
           </div>
 
           <div>
-            <FooterLabel>Explore</FooterLabel>
-            <h2 className="mb-5 text-lg font-medium tracking-tight">Our Services</h2>
+            <FooterLabel>{t.footer.explore}</FooterLabel>
+            <h2 className="mb-5 text-lg font-medium tracking-tight">{t.footer.servicesTitle}</h2>
             <ul className="space-y-3">
-              {services.map(({ name, logo }) => (
-                <li key={name}>
-                  <Link
-                    href={`/businesses/${name.toLowerCase()}`}
-                    className="group flex items-center gap-3 text-sm text-white/65 transition hover:text-white"
-                  >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/90">
-                      <img src={resolveAssetSrc(logo)} alt="" className="h-4 w-4 object-contain" />
-                    </span>
-                    <span className="uppercase tracking-[0.08em]">{name}</span>
-                    <ArrowUpRight
-                      size={13}
-                      className="ml-auto text-white/0 transition group-hover:text-white/70"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
+              {services.map(({ name, logo }) => {
+                const key = name.toLowerCase() as keyof typeof t.nav.divisions;
+                return (
+                  <li key={name}>
+                    <Link
+                      href={`/businesses/${name.toLowerCase()}`}
+                      className="group flex items-center gap-3 text-sm text-white/65 transition hover:text-white"
+                    >
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/90">
+                        <img src={resolveAssetSrc(logo)} alt="" className="h-4 w-4 object-contain" />
+                      </span>
+                      <span className="uppercase tracking-[0.08em] rtl:tracking-normal">
+                        {t.nav.divisions[key] ?? name}
+                      </span>
+                      <ArrowUpRight
+                        size={13}
+                        className="ms-auto text-white/0 transition rtl:-scale-x-100 group-hover:text-white/70"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div>
-            <FooterLabel>Visit &amp; working hours</FooterLabel>
-            <h2 className="mb-5 text-lg font-medium tracking-tight">We’re here to help</h2>
+            <FooterLabel>{t.footer.visit}</FooterLabel>
+            <h2 className="mb-5 text-lg font-medium tracking-tight">{t.footer.helpTitle}</h2>
             <div className="space-y-5">
               <div className="flex items-start gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/65">
                   <Clock3 size={16} strokeWidth={1.6} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-white/45">Working hours</p>
-                  <p className="mt-1.5 text-sm leading-6 text-white/75">Sunday–Thursday: 8:30 to 4:30</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-white/45">
+                    {t.footer.workingHoursLabel}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-white/75">{t.footer.workingHours}</p>
                 </div>
               </div>
 
               <ContactRow icon={MapPin}>
-                Namaa Building Ramsis Ext. St. Nasr City, Cairo - Egypt
+                {t.footer.cairoAddr}
               </ContactRow>
               <ContactRow icon={MapPin}>
-                Riyadh - Kingdom of Saudi Arabia
+                {t.footer.riyadhAddr}
               </ContactRow>
             </div>
           </div>
 
           <div>
-            <FooterLabel>Get in touch</FooterLabel>
-            <h2 className="mb-5 text-lg font-medium tracking-tight">Contact us</h2>
+            <FooterLabel>{t.footer.getInTouch}</FooterLabel>
+            <h2 className="mb-5 text-lg font-medium tracking-tight">{t.footer.contactUs}</h2>
             <div className="space-y-4">
-              <ContactRow icon={Smartphone} href="tel:+201001204191">+201001204191</ContactRow>
-              <ContactRow icon={Phone} href="tel:022346120">02-2346120/1/2/3</ContactRow>
-              <ContactRow icon={Printer}>02-2346126</ContactRow>
-              <ContactRow icon={Mail} href="mailto:info@khatersports.com">info@khatersports.com</ContactRow>
+              <ContactRow icon={Smartphone} href="tel:+201001204191">
+                <span dir="ltr" className="inline-block">+201001204191</span>
+              </ContactRow>
+              <ContactRow icon={Phone} href="tel:022346120">
+                <span dir="ltr" className="inline-block">02-2346120/1/2/3</span>
+              </ContactRow>
+              <ContactRow icon={Printer}>
+                <span dir="ltr" className="inline-block">02-2346126</span>
+              </ContactRow>
+              <ContactRow icon={Mail} href="mailto:info@khatersports.com">
+                <span dir="ltr" className="inline-block">info@khatersports.com</span>
+              </ContactRow>
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-5 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Khater Group. All rights reserved.</p>
+          <p>© {year} {t.footer.rights}</p>
           <div className="flex flex-wrap items-center gap-6">
-            <Link href="/ksa" className="uppercase tracking-[0.14em] text-white/60 transition hover:text-white">
-              Khater Sports KSA
+            <Link href="/ksa" className="uppercase tracking-[0.14em] text-white/60 transition hover:text-white rtl:tracking-normal">
+              {t.footer.ksaLink}
             </Link>
-            <Link href="/" className="uppercase tracking-[0.14em] text-white/60 transition hover:text-white">
-              Switch Country
+            <Link href="/" className="uppercase tracking-[0.14em] text-white/60 transition hover:text-white rtl:tracking-normal">
+              {t.footer.switchCountry}
             </Link>
-            <a href="#top" className="group inline-flex items-center gap-2 uppercase tracking-[0.16em] transition hover:text-white">
-              Back to top
+            <a href="#top" className="group inline-flex items-center gap-2 uppercase tracking-[0.16em] transition hover:text-white rtl:tracking-normal">
+              {t.footer.backTop}
               <span className="grid h-7 w-7 place-items-center rounded-full border border-white/15 transition group-hover:border-white/40">
                 <ArrowUp size={13} aria-hidden="true" />
               </span>

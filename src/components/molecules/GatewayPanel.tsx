@@ -2,7 +2,9 @@
 
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { GatewayRegionConfig, GatewaySide } from '@/constants/gatewayData';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc } from '@/lib/assets';
 
 interface GatewayPanelProps {
@@ -26,7 +28,11 @@ export default function GatewayPanel({
   onFocusPanel,
   onBlurPanel,
 }: GatewayPanelProps) {
+  const { lang, dir } = useLanguage();
+  const t = getTranslations(lang);
   const isKsa = region.id === 'ksa';
+  const countryLabel = isKsa ? t.gateway.ksaTag : t.gateway.egTag;
+  const brandName = isKsa ? t.gateway.ksaName : t.gateway.egName;
   const dimmed = activeSide && activeSide !== region.id ? 'bg-black/85' : 'bg-black/60';
   const markFilterClass = region.invertMark ? 'brightness-0 invert' : '';
   const total = region.bgImages.length;
@@ -107,6 +113,7 @@ export default function GatewayPanel({
 
       {/* Layer 20: Foreground typography & brand marks */}
       <div
+        dir={dir}
         className={`relative z-20 mx-auto flex h-full min-h-[50svh] flex-col px-6 py-10 sm:px-10 sm:py-12 lg:min-h-0 lg:w-[min(42vw,36rem)] lg:px-0 lg:py-14 ${
           isKsa ? 'lg:ml-0 lg:pl-14' : 'lg:ml-auto lg:mr-0 lg:pr-14'
         }`}
@@ -119,8 +126,8 @@ export default function GatewayPanel({
               isKsa ? 'bg-sports-light/85 group-hover:bg-sports-light' : 'bg-white/50 group-hover:bg-white'
             }`}
           />
-          <span className="text-[11px] font-medium uppercase tracking-[0.34em] text-white/75 transition-colors duration-300 group-hover:text-white sm:text-xs">
-            {region.countryLabel}
+          <span className="text-[11px] font-medium uppercase tracking-[0.34em] text-white/75 transition-colors duration-300 group-hover:text-white rtl:tracking-normal sm:text-xs">
+            {countryLabel}
           </span>
         </div>
 
@@ -138,8 +145,8 @@ export default function GatewayPanel({
               className={`absolute inset-0 h-full w-full object-contain ${markFilterClass}`}
             />
           </span>
-          <h2 className="text-4xl font-semibold leading-none tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.5rem]">
-            {region.brandName}
+          <h2 className="text-4xl font-semibold leading-none tracking-[-0.03em] text-white rtl:tracking-normal sm:text-5xl lg:text-[3.5rem]">
+            {brandName}
           </h2>
         </div>
       </div>

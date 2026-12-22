@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
 import GatewayPanel from '@/components/molecules/GatewayPanel';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { GATEWAY_REGIONS, type GatewaySide } from '@/constants/gatewayData';
 
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -27,6 +28,8 @@ const rootStyle = {
 } as CSSProperties;
 
 export default function RegionSplitGateway() {
+  const { lang, setLang } = useLanguage();
+  const isAr = lang === 'ar';
   const rootRef = useRef<HTMLElement | null>(null);
   const lineRef = useRef<SVGLineElement | null>(null);
   const crestRef = useRef<HTMLDivElement | null>(null);
@@ -186,11 +189,39 @@ export default function RegionSplitGateway() {
   return (
     <section
       ref={rootRef}
+      dir="ltr"
       aria-label="Khater Regional Selection — Saudi Arabia and Egypt"
       onPointerLeave={leave}
       style={rootStyle}
       className="relative isolate grid w-full grid-cols-1 overflow-hidden bg-brand-black text-brand-white lg:block lg:h-svh lg:min-h-[640px]"
     >
+      {/* Floating EN / AR switcher pill */}
+      <div
+        role="group"
+        aria-label="Language switcher"
+        className="fixed top-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/25 bg-black/70 p-1 text-[11px] font-semibold backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+      >
+        <button
+          type="button"
+          onClick={() => setLang('en')}
+          aria-pressed={lang === 'en'}
+          className={`rounded-full px-3 py-1 tracking-[0.14em] transition-colors ${
+            lang === 'en' ? 'bg-white text-brand-black' : 'text-white/75 hover:text-white'
+          }`}
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          onClick={() => setLang('ar')}
+          aria-pressed={lang === 'ar'}
+          className={`rounded-full px-3 py-1 transition-colors ${
+            lang === 'ar' ? 'bg-white text-brand-black' : 'text-white/75 hover:text-white'
+          }`}
+        >
+          العربية
+        </button>
+      </div>
       {GATEWAY_REGIONS.map((region) => (
         <GatewayPanel
           key={region.id}
@@ -244,9 +275,13 @@ export default function RegionSplitGateway() {
           className="grid h-28 w-28 place-items-center rounded-full border border-white/30 bg-black/75 text-center shadow-[0_12px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl"
         >
           <div>
-            <p className="text-[9px] font-medium uppercase tracking-[0.3em] text-white/60">Est.</p>
+            <p className="text-[9px] font-medium uppercase tracking-[0.3em] text-white/60 rtl:tracking-normal">
+              {isAr ? 'تأسست' : 'Est.'}
+            </p>
             <p className="text-2xl font-semibold leading-none tracking-tight text-white">1987</p>
-            <p className="mt-1 text-[9px] font-medium uppercase tracking-[0.22em] text-sports-light">40+ Years</p>
+            <p className="mt-1 text-[9px] font-medium uppercase tracking-[0.22em] text-sports-light rtl:tracking-normal">
+              {isAr ? '+40 عاماً' : '40+ Years'}
+            </p>
           </div>
         </div>
       </div>

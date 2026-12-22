@@ -8,6 +8,8 @@ import OurJourney from '@/components/organisms/about/OurJourney';
 import WhoWeAre from '@/components/organisms/about/WhoWeAre';
 import WhyChoose from '@/components/organisms/about/WhyChoose';
 import WhatWeDo from '@/components/organisms/about/WhatWeDo';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -23,7 +25,10 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const lang = await getServerLang();
+  const c = getPageCopy(lang).aboutPage;
+
   return (
     <>
       <JsonLd
@@ -35,8 +40,8 @@ export default function AboutPage() {
       <PageBanner
         image={aboutBanner}
         eyebrow="About Us"
-        title="Built Across Every Environment"
-        description="An integrated group bringing specialized expertise together across sports, landscapes, play, aquatics, and technology."
+        title={c.bannerTitle}
+        description={c.bannerDesc}
         breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'About Us' }]}
         grayscale={false}
       />

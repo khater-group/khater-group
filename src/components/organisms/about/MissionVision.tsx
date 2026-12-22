@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Dumbbell, Flame, Handshake, Scale, Telescope, Trophy, type LucideIcon } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getPageCopy } from '@/constants/pagesTranslations';
 
 const AUTOPLAY_MS = 5000;
 
@@ -154,6 +156,39 @@ function TabContent({ tab }: { tab: MissionTab }) {
 }
 
 export default function MissionVision() {
+  const { lang } = useLanguage();
+  const c = getPageCopy(lang).aboutPage.missionTabs;
+  const localizedTabs: MissionTab[] = [
+    {
+      id: 'mission',
+      number: '01',
+      title: c.mission.title,
+      icon: Dumbbell,
+      kind: 'statement',
+      content: c.mission.content,
+      highlight: c.mission.highlight,
+    },
+    {
+      id: 'vision',
+      number: '02',
+      title: c.vision.title,
+      icon: Telescope,
+      kind: 'statement',
+      content: c.vision.content,
+    },
+    {
+      id: 'values',
+      number: '03',
+      title: c.valuesTitle,
+      icon: Handshake,
+      kind: 'values',
+      items: [
+        { icon: Flame, name: c.values[0].name, text: c.values[0].text },
+        { icon: Scale, name: c.values[1].name, text: c.values[1].text },
+        { icon: Trophy, name: c.values[2].name, text: c.values[2].text },
+      ],
+    },
+  ];
   const [activeTab, setActiveTab] = useState(0);
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -199,7 +234,7 @@ export default function MissionVision() {
         onMouseLeave={() => setPaused(false)}
       >
         <div role="tablist" aria-label="Mission, vision and values" className="grid gap-3 sm:grid-cols-3">
-          {tabsData.map((tab, index) => {
+          {localizedTabs.map((tab, index) => {
             const isActive = activeTab === index;
             const TabIcon = tab.icon;
 
@@ -212,7 +247,7 @@ export default function MissionVision() {
                 aria-selected={isActive}
                 aria-controls={`panel-${tab.id}`}
                 onClick={() => selectTab(index)}
-                className={`group relative flex items-center gap-4 rounded-2xl border bg-white px-6 py-5 text-left transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+                className={`group relative flex items-center gap-4 rounded-2xl border bg-white px-6 py-5 text-start transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
                   isActive
                     ? 'border-black/10 text-black'
                     : 'border-black/10 text-black/50 hover:border-black/30 hover:text-black'
@@ -241,7 +276,7 @@ export default function MissionVision() {
         </div>
 
         <div className="relative mt-4 grid overflow-hidden rounded-3xl border border-black/10 bg-neutral-50 p-8 md:p-12">
-          {tabsData.map((tab, index) => {
+          {localizedTabs.map((tab, index) => {
             const isActive = activeTab === index;
             const Icon = tab.icon;
 
@@ -257,14 +292,14 @@ export default function MissionVision() {
                 }`}
               >
                 <span
-                  className="pointer-events-none absolute -bottom-10 right-4 select-none text-[12rem] font-bold leading-none text-transparent"
+                  className="pointer-events-none absolute -bottom-10 end-4 select-none text-[12rem] font-bold leading-none text-transparent"
                   style={{ WebkitTextStroke: '1px rgba(0,0,0,0.07)' }}
                   aria-hidden="true"
                 >
                   {tab.number}
                 </span>
 
-                <div className="relative border-b border-black/10 pb-8 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-10">
+                <div className="relative border-b border-black/10 pb-8 lg:border-b-0 lg:border-e lg:pb-0 lg:pe-10">
                   <span className="mb-6 grid h-14 w-14 place-items-center rounded-full bg-black text-white">
                     <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
                   </span>

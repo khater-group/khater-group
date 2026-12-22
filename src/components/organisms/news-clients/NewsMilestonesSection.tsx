@@ -12,7 +12,9 @@ import {
   MapPin,
   X,
 } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { NEWS_CATEGORIES, NEWS_STORIES } from '@/constants/newsClientsData';
+import { localizeNewsStories, NEWS_CATEGORIES_AR } from '@/constants/newsClientsTranslations';
 import type { NewsStory } from '@/types/newsClients';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,6 +25,8 @@ const reducedMotion = () =>
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function NewsMilestonesSection() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [cat, setCat] = useState('All');
   const [activeStory, setActiveStory] = useState<NewsStory | null>(null);
   const [index, setIndex] = useState(0);
@@ -38,10 +42,15 @@ export default function NewsMilestonesSection() {
   );
 
   const stories = useMemo(() => {
-    if (cat !== 'All') return filtered;
-    const lead = filtered.find((s) => s.featured);
-    return lead ? [lead, ...filtered.filter((s) => s.id !== lead.id)] : filtered;
-  }, [filtered, cat]);
+    const ordered =
+      cat !== 'All'
+        ? filtered
+        : (() => {
+            const lead = filtered.find((s) => s.featured);
+            return lead ? [lead, ...filtered.filter((s) => s.id !== lead.id)] : filtered;
+          })();
+    return localizeNewsStories(ordered, lang);
+  }, [filtered, cat, lang]);
 
   const countFor = (category: string) =>
     category === 'All'
@@ -163,11 +172,21 @@ export default function NewsMilestonesSection() {
         <div className="news-head flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2 className="text-3xl font-light tracking-tight text-black sm:text-4xl lg:text-5xl">
-              Press, Events <span className="font-medium text-[#B3B3B3]">&amp; Achievements</span>
+              {isAr ? (
+                <>
+                  الأخبار والفعاليات <span className="font-medium text-[#B3B3B3]">والإنجازات</span>
+                </>
+              ) : (
+                <>
+                  Press, Events <span className="font-medium text-[#B3B3B3]">&amp; Achievements</span>
+                </>
+              )}
             </h2>
           </div>
           <p className="max-w-md text-sm font-light leading-relaxed text-[#5B5B5B] sm:text-base">
-            Verified announcements, championship deployments, international certifications, and strategic milestones across Egypt and Saudi Arabia.
+            {isAr
+              ? 'إعلانات موثقة ومشاركات في البطولات الدولية واعتمادات عالمية ومحطات استراتيجية في مصر والسعودية.'
+              : 'Verified announcements, championship deployments, international certifications, and strategic milestones across Egypt and Saudi Arabia.'}
           </p>
         </div>
 
@@ -187,7 +206,7 @@ export default function NewsMilestonesSection() {
                       : 'border-[#B3B3B3] bg-white text-[#5B5B5B] hover:border-black hover:text-black'
                   }`}
                 >
-                  {name}
+                  {isAr ? NEWS_CATEGORIES_AR[name] ?? name : name}
                   <span className={`font-mono text-[10px] ${on ? 'text-[#B3B3B3]' : 'text-[#8E8E8E]'}`}>
                     {pad(countFor(name))}
                   </span>
@@ -208,7 +227,7 @@ export default function NewsMilestonesSection() {
                 aria-label="Previous story"
                 className="grid h-9 w-9 place-items-center rounded-full border border-[#B3B3B3] text-black transition hover:border-black hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
               >
-                <ArrowLeft size={14} />
+                <ArrowLeft size={14} className="rtl:rotate-180" />
               </button>
               <button
                 type="button"
@@ -216,7 +235,7 @@ export default function NewsMilestonesSection() {
                 aria-label="Next story"
                 className="grid h-9 w-9 place-items-center rounded-full border border-[#B3B3B3] text-black transition hover:border-black hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
               >
-                <ArrowRight size={14} />
+                <ArrowRight size={14} className="rtl:rotate-180" />
               </button>
             </div>
           </div>
@@ -259,8 +278,8 @@ export default function NewsMilestonesSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
 
                 <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5">
-                  <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm backdrop-blur-md">
-                    {isLead ? 'Featured Milestone' : story.tag}
+                  <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm backdrop-blur-md rtl:tracking-normal">
+                    {isLead ? (isAr ? 'محطة بارزة' : 'Featured Milestone') : story.tag}
                   </span>
                   <span className="rounded-full bg-black/75 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-md">
                     {pad(i + 1)}
@@ -291,15 +310,15 @@ export default function NewsMilestonesSection() {
                   <span className="truncate font-mono text-[10px] uppercase tracking-wider text-[#8E8E8E]">
                     {story.division}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-black transition-transform group-hover:translate-x-0.5">
-                    Read Story
-                    <ArrowUpRight size={13} />
+                  <span className="inline-flex items-center gap-1 font-semibold text-black transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                    {isAr ? 'اقرأ التفاصيل' : 'Read Story'}
+                    <ArrowUpRight size={13} className="rtl:-scale-x-100" />
                   </span>
                 </div>
               </div>
 
               <span
-                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-black transition-transform duration-500 group-hover:scale-x-100"
+                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-black transition-transform duration-500 rtl:origin-right group-hover:scale-x-100"
                 aria-hidden="true"
               />
             </article>
@@ -334,7 +353,7 @@ export default function NewsMilestonesSection() {
               type="button"
               onClick={() => setActiveStory(null)}
               aria-label="Close article"
-              className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-white text-black transition hover:bg-black hover:text-white"
+              className="absolute end-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-white text-black transition hover:bg-black hover:text-white"
             >
               <X size={18} />
             </button>
@@ -345,7 +364,7 @@ export default function NewsMilestonesSection() {
                 alt={activeStory.title}
                 className="h-full w-full object-cover"
               />
-              <span className="absolute left-4 top-4 rounded-full bg-black/85 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <span className="absolute start-4 top-4 rounded-full bg-black/85 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
                 {activeStory.tag}
               </span>
             </div>
@@ -373,9 +392,9 @@ export default function NewsMilestonesSection() {
               </div>
 
               <div className="mt-8 rounded-2xl border border-black/10 bg-[#FAFAFA] p-5">
-                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black">
+                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
                   <FileText size={15} className="text-black" />
-                  Key Verification Highlights
+                  {isAr ? 'أبرز نقاط الإنجاز' : 'Key Verification Highlights'}
                 </h4>
                 <div className="mt-3.5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                   {activeStory.keyFacts.map((fact) => (
@@ -391,8 +410,8 @@ export default function NewsMilestonesSection() {
               </div>
 
               <div className="mt-8 flex items-center justify-between border-t border-black/10 pt-5">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#8E8E8E]">
-                  Official Khater Group Archive
+                <span className="font-mono text-xs uppercase tracking-wider text-[#8E8E8E] rtl:tracking-normal">
+                  {isAr ? 'الأرشيف الرسمي لمجموعة خاطر' : 'Official Khater Group Archive'}
                 </span>
                 <button
                   type="button"

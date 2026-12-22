@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ArrowUpRight, CheckCircle2, Sparkles, X } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { StandardSolution } from '@/types/divisions';
 
 export type SolutionThemeKey = 'scapes' | 'tech' | 'aquatics';
@@ -80,16 +81,24 @@ export default function StandardSolutionsGrid({
   description,
   categories,
   solutions,
-  cardActionLabel = 'View Full Scope',
-  modalScopeHeading = 'Official Scope of Works',
-  modalClassificationHeading = 'Service Classification',
+  cardActionLabel,
+  modalScopeHeading,
+  modalClassificationHeading,
 }: StandardSolutionsGridProps) {
-  const [cat, setCat] = useState('All');
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
+  const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [selectedSolution, setSelectedSolution] = useState<StandardSolution | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const t = THEME_STYLES[theme];
 
-  const filtered = cat === 'All' ? solutions : solutions.filter((s) => s.category === cat);
+  const allCategory = categories[0] || 'All';
+  const cat = selectedCat && categories.includes(selectedCat) ? selectedCat : allCategory;
+  const filtered = cat === allCategory ? solutions : solutions.filter((s) => s.category === cat);
+
+  const resolvedCardAction = cardActionLabel ?? (isAr ? 'استعراض نطاق العمل' : 'View Full Scope');
+  const resolvedModalScope = modalScopeHeading ?? (isAr ? 'نطاق الأعمال الرسمي' : 'Official Scope of Works');
+  const resolvedModalClass = modalClassificationHeading ?? (isAr ? 'تصنيف الخدمة' : 'Service Classification');
 
   useEffect(() => {
     if (reducedMotion()) return undefined;
@@ -111,7 +120,7 @@ export default function StandardSolutionsGrid({
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-12 md:flex-row md:items-end">
           <div>
-            <h2 className="text-4xl font-light tracking-tight text-brand-black sm:text-5xl lg:text-6xl">
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
               {headingLead} <span className="font-medium text-black/60">{headingAccent}</span>
             </h2>
           </div>
@@ -125,9 +134,9 @@ export default function StandardSolutionsGrid({
             <button
               key={name}
               type="button"
-              onClick={() => setCat(name)}
+              onClick={() => setSelectedCat(name)}
               aria-pressed={cat === name}
-              className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 ${t.ringFocus} ${
+              className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 rtl:tracking-normal ${t.ringFocus} ${
                 cat === name
                   ? t.pillActive
                   : 'border border-black/10 bg-black/[0.03] text-black/70 hover:bg-black/[0.08] hover:text-black'
@@ -143,7 +152,7 @@ export default function StandardSolutionsGrid({
             <div
               key={sol.id}
               onClick={() => setSelectedSolution(sol)}
-              className={`solution-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 ${t.cardHover} ${t.ringFocus}`}
+              className={`solution-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-start transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 ${t.cardHover} ${t.ringFocus}`}
             >
               <div className="relative h-52 w-full overflow-hidden bg-neutral-100">
                 <img
@@ -152,14 +161,14 @@ export default function StandardSolutionsGrid({
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
-                <span className="absolute left-3 top-3 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-black/80 backdrop-blur-md">
+                <span className="absolute start-3 top-3 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-black/80 backdrop-blur-md rtl:tracking-normal">
                   {sol.scopeBadge}
                 </span>
               </div>
 
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <span className={`font-mono text-[10px] font-bold uppercase tracking-widest ${t.accentText}`}>
+                  <span className={`font-mono text-[10px] font-bold uppercase tracking-widest rtl:tracking-normal ${t.accentText}`}>
                     {sol.category}
                   </span>
                   <h3 className={`mt-1 text-lg font-semibold tracking-tight text-brand-black transition-colors ${t.groupHoverAccentText}`}>
@@ -172,8 +181,8 @@ export default function StandardSolutionsGrid({
 
                 <div className="mt-5 border-t border-black/5 pt-3">
                   <div className={`flex items-center justify-between text-xs font-medium text-black/70 ${t.groupHoverAccentText}`}>
-                    <span>{cardActionLabel}</span>
-                    <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <span>{resolvedCardAction}</span>
+                    <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                   </div>
                 </div>
               </div>
@@ -196,8 +205,8 @@ export default function StandardSolutionsGrid({
             <button
               type="button"
               onClick={() => setSelectedSolution(null)}
-              aria-label="Close dialog"
-              className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-neutral-100 text-black/70 transition hover:bg-black hover:text-white"
+              aria-label={isAr ? 'إغلاق النافذة' : 'Close dialog'}
+              className="absolute end-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-neutral-100 text-black/70 transition hover:bg-black hover:text-white"
             >
               <X size={18} />
             </button>
@@ -208,13 +217,13 @@ export default function StandardSolutionsGrid({
                 alt={selectedSolution.name}
                 className="h-full w-full object-cover"
               />
-              <span className={`absolute left-4 top-4 rounded-full px-3.5 py-1 text-xs font-semibold text-white shadow-md ${t.badgeBg}`}>
+              <span className={`absolute start-4 top-4 rounded-full px-3.5 py-1 text-xs font-semibold text-white shadow-md ${t.badgeBg}`}>
                 {selectedSolution.scopeBadge}
               </span>
             </div>
 
             <div className="mt-6">
-              <span className={`font-mono text-xs font-bold uppercase tracking-widest ${t.accentText}`}>
+              <span className={`font-mono text-xs font-bold uppercase tracking-widest rtl:tracking-normal ${t.accentText}`}>
                 {selectedSolution.category}
               </span>
               <h3 className="mt-1 text-2xl font-bold tracking-tight text-brand-black sm:text-3xl">
@@ -225,9 +234,9 @@ export default function StandardSolutionsGrid({
               </p>
 
               <div className="mt-6 rounded-2xl border border-black/10 bg-[#FAFAFA] p-5">
-                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black/60">
+                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black/60 rtl:tracking-normal">
                   <CheckCircle2 size={16} className={t.accentText} />
-                  {modalScopeHeading}
+                  {resolvedModalScope}
                 </h4>
                 <div className="mt-4 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                   {selectedSolution.scopeItems.map((item) => (
@@ -243,9 +252,9 @@ export default function StandardSolutionsGrid({
               </div>
 
               <div className="mt-5">
-                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black/60">
+                <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-black/60 rtl:tracking-normal">
                   <Sparkles size={15} className={t.accentText} />
-                  {modalClassificationHeading}
+                  {resolvedModalClass}
                 </h4>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium ${t.chipBorder}`}>
@@ -265,7 +274,7 @@ export default function StandardSolutionsGrid({
                   onClick={() => setSelectedSolution(null)}
                   className={`rounded-full px-6 py-2.5 text-xs font-semibold text-white shadow-md transition ${t.doneButton}`}
                 >
-                  Done
+                  {isAr ? 'تم' : 'Done'}
                 </button>
               </div>
             </div>

@@ -5,8 +5,9 @@ import PageBanner from '@/components/molecules/PageBanner';
 import ContactFaq from '@/components/organisms/contact/ContactFaq';
 import ContactFormSection from '@/components/organisms/contact/ContactFormSection';
 import ContactLocations from '@/components/organisms/contact/ContactLocations';
-import ContactQuickCards from '@/components/organisms/contact/ContactQuickCards';
 import { CONTACT_FAQS } from '@/constants/contactData';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -22,7 +23,10 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const lang = await getServerLang();
+  const c = getPageCopy(lang).contactPage;
+
   return (
     <div className="min-h-screen bg-white">
       <JsonLd
@@ -36,14 +40,13 @@ export default function ContactPage() {
       <PageBanner
         image={contactBanner}
         eyebrow="Get in Touch"
-        title="Start a Conversation with Khater Group"
-        description="Whether planning an Olympic sports arena, municipal park, commercial aquatic center, or turnkey landscape, our engineering leadership is ready to collaborate."
+        title={c.bannerTitle}
+        description={c.bannerDesc}
         breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'Contact' }]}
         height="md"
         grayscale={false}
       />
 
-      <ContactQuickCards />
       <ContactFormSection />
       <ContactLocations />
       <ContactFaq />

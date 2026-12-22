@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Award, Flag, Globe2, Layers, TrendingUp } from 'lucide-react';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getDir } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n-server';
 import OurJourneyAnimator from './OurJourneyAnimator';
 
 const BLACK = '#000000';
@@ -116,7 +119,11 @@ const cardPlacement: Record<'top' | 'apex' | 'bottom', { transform: string; widt
 
 const ANIM_STAGES = STAGES.map(({ len, side }) => ({ len, side }));
 
-export default function OurJourney() {
+export default async function OurJourney() {
+  const lang = await getServerLang();
+  const dir = getDir(lang);
+  const c = getPageCopy(lang).aboutPage;
+
   return (
     <OurJourneyAnimator
       total={TOTAL}
@@ -139,6 +146,7 @@ export default function OurJourney() {
         {/* Desktop U-path */}
         <div
           data-journey-stage
+          dir="ltr"
           className="relative hidden w-full lg:block"
           style={{ aspectRatio: `${W} / ${H}`, containerType: 'inline-size' } as CSSProperties}
         >
@@ -182,20 +190,21 @@ export default function OurJourney() {
           </svg>
 
           <div
+            dir={dir}
             className="absolute"
             style={{
-              left: `${(X0 / W) * 100}%`,
+              left: lang === 'ar' ? '2%' : `${(X0 / W) * 100}%`,
               top: `${((Y0 + R) / H) * 100}%`,
-              width: '30%',
+              width: lang === 'ar' ? '27%' : '30%',
               transform: 'translateY(-50%)',
             }}
           >
-            <p className="j-head-copy flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50">
+            <p className="j-head-copy flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50 rtl:tracking-normal">
               <span className="h-px w-10 bg-white/40" aria-hidden="true" />
-              Since 1987
+              {c.journeySince}
             </p>
             <h2 className="j-head-copy mt-4 text-4xl font-light tracking-tight xl:text-5xl">
-              Our <span className="font-medium text-white/60">Journey</span>
+              {c.journeyLead} <span className="font-medium text-white/60">{c.journeyAccent}</span>
             </h2>
           </div>
 
@@ -224,11 +233,13 @@ export default function OurJourney() {
           {STAGES.map((stage, i) => {
             const isApex = stage.side === 'apex';
             const place = cardPlacement[stage.side];
+            const copy = c.journeyChapters[i] ?? stage;
 
             return (
               <article
                 key={`card-${stage.number}`}
                 data-card={i}
+                dir={dir}
                 className="absolute z-[5]"
                 style={{
                   left: `${stage.left}%`,
@@ -238,7 +249,7 @@ export default function OurJourney() {
                 }}
               >
                 <div
-                  className={`j-card-inner relative ${isApex ? 'text-right' : ''}`}
+                  className={`j-card-inner relative ${isApex ? 'text-right rtl:text-start' : ''}`}
                   style={isApex ? { paddingRight: '1.4cqw' } : { paddingLeft: '1.4cqw' }}
                 >
                   <span
@@ -265,10 +276,10 @@ export default function OurJourney() {
                     {stage.number}
                   </p>
                   <h3
-                    className="mt-[0.7cqw] font-medium uppercase tracking-wide text-white"
+                    className="mt-[0.7cqw] font-medium uppercase tracking-wide text-white rtl:tracking-normal"
                     style={{ fontSize: 'clamp(0.68rem, 1.05cqw, 0.9rem)' }}
                   >
-                    {stage.title}
+                    {copy.title}
                   </h3>
                   <p
                     className="mt-[0.6cqw]"
@@ -278,7 +289,7 @@ export default function OurJourney() {
                       lineHeight: 1.6,
                     }}
                   >
-                    {stage.text}
+                    {copy.text}
                   </p>
                 </div>
               </article>
@@ -289,40 +300,43 @@ export default function OurJourney() {
         {/* Mobile / Tablet vertical timeline */}
         <div className="lg:hidden">
           <KMark className="mb-5 h-8 w-auto" />
-          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50">
+          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50 rtl:tracking-normal">
             <span className="h-px w-10 bg-white/40" aria-hidden="true" />
-            Since 1987
+            {c.journeySince}
           </p>
           <h2 className="mt-5 text-4xl font-light tracking-tight sm:text-5xl">
-            Our <span className="font-medium text-white/60">Journey</span>
+            {c.journeyLead} <span className="font-medium text-white/60">{c.journeyAccent}</span>
           </h2>
 
           <ol className="relative mt-12">
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-[19px] top-0 w-px"
+              className="absolute bottom-0 start-[19px] top-0 w-px"
               style={{ backgroundColor: `${CHARCOAL}99` }}
             />
-            {STAGES.map((stage) => (
-              <li
-                key={`m-${stage.number}`}
-                className="j-m-item relative pb-12 pl-16 last:pb-0 sm:pl-20"
-              >
-                <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-white">
-                  <stage.Icon className="h-[18px] w-[18px] text-black" />
-                </span>
-                <p className="text-5xl font-light leading-none text-white">{stage.number}</p>
-                <h3 className="mt-3 text-sm font-medium uppercase tracking-wide text-white">
-                  {stage.title}
-                </h3>
-                <p
-                  className="mt-3 text-base font-light leading-7"
-                  style={{ color: NEUTRAL_GREY }}
+            {STAGES.map((stage, i) => {
+              const copy = c.journeyChapters[i] ?? stage;
+              return (
+                <li
+                  key={`m-${stage.number}`}
+                  className="j-m-item relative pb-12 ps-16 last:pb-0 sm:ps-20"
                 >
-                  {stage.text}
-                </p>
-              </li>
-            ))}
+                  <span className="absolute start-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-white">
+                    <stage.Icon className="h-[18px] w-[18px] text-black" />
+                  </span>
+                  <p className="text-5xl font-light leading-none text-white">{stage.number}</p>
+                  <h3 className="mt-3 text-sm font-medium uppercase tracking-wide text-white rtl:tracking-normal">
+                    {copy.title}
+                  </h3>
+                  <p
+                    className="mt-3 text-base font-light leading-7"
+                    style={{ color: NEUTRAL_GREY }}
+                  >
+                    {copy.text}
+                  </p>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>

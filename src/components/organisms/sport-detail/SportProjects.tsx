@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, MapPin, Pause, Play, Trophy } from 'lucide-react';
 import Container from '@/components/atoms/Container';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 import type { SportDiscipline } from '@/types/sports';
 
@@ -104,6 +105,8 @@ function SheetVisual({ src, alt, drawKey, initials }: SheetVisualProps) {
 }
 
 export default function SportProjects({ sport }: { sport: SportDiscipline }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [activeEntryIdx, setActiveEntryIdx] = useState(0);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
@@ -119,7 +122,7 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
   );
   const selected = projects[selectedIdx];
   const title = entry ? entry.title : selected?.name || sport.name;
-  const kind = entry ? entry.kind : 'Featured Venue';
+  const kind = entry ? entry.kind : isAr ? 'مشروع مميز' : 'Featured Venue';
 
   const selectable = projects.map((p, i) => (p.entry >= 0 ? i : -1)).filter((i) => i >= 0);
 
@@ -177,13 +180,22 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
       <Container>
         <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-8 md:flex-row md:items-end">
           <div>
-            <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl lg:text-5xl">
-              Delivered {sport.name} <span className="font-semibold text-sports-light">Projects</span>
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
+              {isAr ? (
+                <>
+                  مشاريع {sport.name} <span className="font-semibold text-sports-light">المنفذة</span>
+                </>
+              ) : (
+                <>
+                  Delivered {sport.name} <span className="font-semibold text-sports-light">Projects</span>
+                </>
+              )}
             </h2>
           </div>
           <p className="max-w-md text-base font-light leading-relaxed text-black/70">
-            Explore notable stadium installations, university venues, and private sports clubs built by
-            Khater Sports across Egypt.
+            {isAr
+              ? 'استعرض أبرز الاستادات والمنشآت الجامعية والأندية الرياضية التي نفذتها خاطر سبورتس في مختلف أنحاء مصر.'
+              : 'Explore notable stadium installations, university venues, and private sports clubs built by Khater Sports across Egypt.'}
           </p>
         </div>
 
@@ -212,13 +224,13 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                           disabled={!canOpen}
                           aria-pressed={isSelected}
                           onClick={() => openProject(i)}
-                          className={`group relative flex h-full w-full items-center gap-5 overflow-hidden px-3 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sports-light disabled:cursor-default ${
+                          className={`group relative flex h-full w-full items-center gap-5 overflow-hidden px-3 text-start transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sports-light disabled:cursor-default ${
                             isSelected ? 'bg-neutral-50' : 'hover:bg-neutral-50/70'
                           }`}
                         >
                           <span
                             aria-hidden="true"
-                            className={`absolute left-0 top-0 h-full w-0.5 origin-top bg-sports-light transition-transform duration-500 ${
+                            className={`absolute start-0 top-0 h-full w-0.5 origin-top bg-sports-light transition-transform duration-500 ${
                               isSelected ? 'scale-y-100' : 'scale-y-0'
                             }`}
                           />
@@ -242,10 +254,10 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                               <span className="mt-0.5 block truncate text-xs font-light text-black/50">{p.type}</span>
                             )}
                             <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-sports-light">
-                              <MapPin size={11} aria-hidden="true" /> Egypt Venue
+                              <MapPin size={11} aria-hidden="true" /> {isAr ? 'موقع في مصر' : 'Egypt Venue'}
                               {p.images && p.images.length > 1 && (
-                                <span className="ml-2 font-mono text-[10px] text-black/40">
-                                  · {p.images.length} photos
+                                <span className="ms-2 font-mono text-[10px] text-black/40">
+                                  · {isAr ? `${p.images.length} صور` : `${p.images.length} photos`}
                                 </span>
                               )}
                             </span>
@@ -254,10 +266,10 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                           <ArrowRight
                             size={16}
                             aria-hidden="true"
-                            className={`shrink-0 transition-all duration-300 ${
+                            className={`shrink-0 transition-all duration-300 rtl:rotate-180 ${
                               isSelected
                                 ? 'translate-x-0 text-sports-light opacity-100'
-                                : '-translate-x-2 text-black/40 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+                                : '-translate-x-2 text-black/40 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 rtl:translate-x-2'
                             }`}
                           />
 
@@ -269,7 +281,7 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                               <span
                                 key={`${selectedIdx}-${tick}`}
                                 onAnimationEnd={advance}
-                                className="block h-full w-full origin-left bg-sports-light"
+                                className="block h-full w-full origin-left bg-sports-light rtl:origin-right"
                                 style={{
                                   animation: `projects-progress-fill ${SLIDE_MS}ms linear forwards`,
                                   animationPlayState: paused ? 'paused' : 'running',
@@ -286,16 +298,24 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
 
               {autoPlay && (
                 <div className="mt-5 flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold tracking-widest text-black/50">
+                  <span className="font-mono text-xs font-semibold tracking-widest text-black/50 rtl:tracking-normal">
                     {pad(selectedIdx + 1)} / {pad(n)}
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsPaused((p) => !p)}
-                    aria-label={isPaused ? 'Resume auto-rotation' : 'Pause auto-rotation'}
+                    aria-label={
+                      isPaused
+                        ? isAr
+                          ? 'استئناف التبديل التلقائي'
+                          : 'Resume auto-rotation'
+                        : isAr
+                          ? 'إيقاف التبديل التلقائي'
+                          : 'Pause auto-rotation'
+                    }
                     className="grid h-9 w-9 place-items-center rounded-full border border-black/15 bg-white text-black/70 transition-colors hover:border-black/40 hover:text-black"
                   >
-                    {isPaused ? <Play className="ml-0.5 h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                    {isPaused ? <Play className="ms-0.5 h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                   </button>
                 </div>
               )}
@@ -317,7 +337,7 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                         key={img}
                         type="button"
                         onClick={() => setActivePhotoIdx(i)}
-                        aria-label={`Photo ${i + 1}`}
+                        aria-label={isAr ? `صورة ${i + 1}` : `Photo ${i + 1}`}
                         aria-current={i === activePhotoIdx ? 'true' : undefined}
                         className={`h-11 w-16 overflow-hidden rounded-lg border-2 bg-neutral-200 transition ${
                           i === activePhotoIdx
@@ -337,17 +357,17 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 divide-x divide-y divide-black/10 border-t border-black/10 sm:grid-cols-4 sm:divide-y-0">
+                <div className="grid grid-cols-2 divide-x divide-y divide-black/10 border-t border-black/10 rtl:divide-x-reverse sm:grid-cols-4 sm:divide-y-0">
                   <div className="col-span-2 p-5 sm:col-span-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-black/40">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-black/40 rtl:tracking-normal">
                       {kind}
                     </span>
                     <h3 className="mt-1 text-lg font-semibold leading-tight tracking-tight sm:text-xl">{title}</h3>
                     {entry?.sub && <p className="mt-1 text-xs font-light text-black/60">{entry.sub}</p>}
                   </div>
                   <div className="p-5">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-black/40">
-                      Sheet
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-black/40 rtl:tracking-normal">
+                      {isAr ? 'اللوحة' : 'Sheet'}
                     </span>
                     <div className="mt-1 text-lg font-semibold">
                       {pad(selectedIdx + 1)}
@@ -361,8 +381,8 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
                       rel="noopener noreferrer"
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sports-light"
                     >
-                      Official Archive
-                      <ArrowUpRight size={13} aria-hidden="true" />
+                      {isAr ? 'الأرشيف الرسمي' : 'Official Archive'}
+                      <ArrowUpRight size={13} className="rtl:-scale-x-100" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -374,11 +394,12 @@ export default function SportProjects({ sport }: { sport: SportDiscipline }) {
             <div>
               <Trophy size={32} className="text-sports-light" aria-hidden="true" />
               <p className="mt-4 text-xl font-semibold tracking-tight text-brand-black sm:text-2xl">
-                Project Case Studies in Final Preparation
+                {isAr ? 'دراسات المشاريع قيد الإعداد النهائي' : 'Project Case Studies in Final Preparation'}
               </p>
               <p className="mt-2 max-w-md text-sm font-light leading-relaxed text-black/60">
-                Khater Sports has built numerous {sport.name} installations across Egypt. Blueprints and
-                photography are currently being archived.
+                {isAr
+                  ? `نفذت خاطر سبورتس العديد من مشاريع ${sport.name} في مختلف أنحاء مصر، وجارٍ أرشفة المخططات والصور الخاصة بها.`
+                  : `Khater Sports has built numerous ${sport.name} installations across Egypt. Blueprints and photography are currently being archived.`}
               </p>
             </div>
             <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-black/10 bg-white">

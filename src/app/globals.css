@@ -32,6 +32,9 @@
     @apply bg-brand-black font-sans font-light text-brand-white antialiased;
     overflow-x: hidden;
   }
+  html[dir='rtl'] body {
+    font-family: var(--font-cairo), 'Neue Montreal', var(--font-inter-tight), Arial, sans-serif;
+  }
   ::selection {
     background: #fff;
     color: #000;

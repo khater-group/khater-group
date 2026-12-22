@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import khaterSportsLogo from '@/assets/logos/khater-sports.png';
 import Container from '@/components/atoms/Container';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { resolveAssetSrc } from '@/lib/assets';
 import type { SportDiscipline, SportSystem } from '@/types/sports';
 
@@ -44,17 +45,24 @@ function LayerStack({ className = '' }: { className?: string }) {
   );
 }
 
-const PROCESS = ['Sub-base preparation', 'Laser leveling', 'Federation-compliant application'];
+const PROCESS_EN = ['Sub-base preparation', 'Laser leveling', 'Federation-compliant application'];
+const PROCESS_AR = ['تجهيز طبقة الأساس', 'التسوية بالليزر', 'تنفيذ معتمد وفق الاتحادات الدولية'];
 
 interface SystemRowProps {
   s: SportSystem;
   number: number;
+  isAr: boolean;
   className?: string;
   hidden?: boolean;
   ariaHidden?: boolean;
 }
 
-function SystemRow({ s, number, className = '', hidden = false, ariaHidden = false }: SystemRowProps) {
+function SystemRow({ s, number, isAr, className = '', hidden = false, ariaHidden = false }: SystemRowProps) {
+  const processSteps = isAr ? PROCESS_AR : PROCESS_EN;
+  const fallbackDesc = isAr
+    ? 'تجهيز مخصص لطبقة الأساس، وتسوية دقيقة بالليزر، وتنفيذ مطابق لاشتراطات الاتحادات الدولية.'
+    : 'Customized sub-base preparation, laser leveling, and federation-compliant application.';
+
   return (
     <li
       aria-hidden={ariaHidden || undefined}
@@ -62,7 +70,7 @@ function SystemRow({ s, number, className = '', hidden = false, ariaHidden = fal
     >
       <span
         aria-hidden="true"
-        className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-sports-light transition-transform duration-500 group-hover/row:scale-y-100"
+        className="absolute start-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-sports-light transition-transform duration-500 group-hover/row:scale-y-100"
       />
       <div
         className={`flex h-full items-center gap-5 px-1 transition-colors duration-300 group-hover/row:bg-neutral-50 sm:gap-8 sm:px-6 ${
@@ -87,22 +95,21 @@ function SystemRow({ s, number, className = '', hidden = false, ariaHidden = fal
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-3">
-            <span className="font-mono text-xs font-bold tracking-widest text-sports-light">
+            <span className="font-mono text-xs font-bold tracking-widest text-sports-light rtl:tracking-normal">
               {String(number).padStart(2, '0')}
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-black/40">
-              System
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-black/40 rtl:tracking-normal">
+              {isAr ? 'نظام' : 'System'}
             </span>
           </div>
           <h3 className="mt-1 text-lg font-semibold tracking-tight text-brand-black transition-colors group-hover/row:text-sports-light sm:text-2xl">
             {s.name}
           </h3>
           <p className="mt-1.5 line-clamp-2 max-w-xl text-sm font-light leading-relaxed text-black/60">
-            {s.description ||
-              'Customized sub-base preparation, laser leveling, and federation-compliant application.'}
+            {s.description || fallbackDesc}
           </p>
           <ul className="mt-3 hidden flex-wrap gap-2 sm:flex">
-            {PROCESS.map((step) => (
+            {processSteps.map((step) => (
               <li
                 key={step}
                 className="rounded-full border border-black/10 bg-white px-3 py-1 text-[11px] font-medium text-black/60"
@@ -125,6 +132,8 @@ function SystemRow({ s, number, className = '', hidden = false, ariaHidden = fal
 }
 
 export default function SportSystems({ sport }: { sport: SportDiscipline }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const systems = sport.systems || [];
   const n = systems.length;
 
@@ -188,24 +197,25 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl lg:text-5xl">
-                {sport.systemsLabel || 'Approved Surface Systems'}
+              <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
+                {sport.systemsLabel || (isAr ? 'أنظمة الأرضيات المعتمدة' : 'Approved Surface Systems')}
               </h2>
               <p className="mt-4 text-base font-light leading-relaxed text-black/70">
-                Every playing environment is calibrated for optimal ball roll, force reduction, player
-                traction, and all-weather durability.
+                {isAr
+                  ? 'كل بيئة لعب معايرة لتحقيق أفضل دحرجة للكرة، وامتصاص الصدمات، وثبات اللاعبين، والمتانة في جميع الأحوال الجوية.'
+                  : 'Every playing environment is calibrated for optimal ball roll, force reduction, player traction, and all-weather durability.'}
               </p>
 
               <div className="mt-8 inline-flex items-center gap-4 rounded-2xl border border-black/10 bg-neutral-50 px-5 py-4">
                 <img
                   src={resolveAssetSrc(khaterSportsLogo)}
-                  alt="Khater Sports"
+                  alt={isAr ? 'خاطر سبورتس' : 'Khater Sports'}
                   className="h-7 w-auto max-w-[110px] object-contain"
                 />
                 <div>
                   <div className="text-3xl font-light leading-none">{String(n).padStart(2, '0')}</div>
-                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-black/50">
-                    Approved systems
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-black/50 rtl:tracking-normal">
+                    {isAr ? 'أنظمة معتمدة' : 'Approved systems'}
                   </div>
                 </div>
               </div>
@@ -237,6 +247,7 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
                       key={`${s.name}-${isClone ? 'clone' : 'row'}-${i}`}
                       s={s}
                       number={(i % n) + 1}
+                      isAr={isAr}
                       ariaHidden={isClone}
                       hidden={!inWindow}
                       className={
@@ -254,7 +265,7 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
 
             {rotating && (
               <div className="mt-6 flex items-center gap-5">
-                <span className="shrink-0 font-mono text-xs font-semibold tracking-widest text-black/50">
+                <span className="shrink-0 font-mono text-xs font-semibold tracking-widest text-black/50 rtl:tracking-normal">
                   {String((activeDot % n) + 1).padStart(2, '0')}–{String(lastShown).padStart(2, '0')} /{' '}
                   {String(n).padStart(2, '0')}
                 </span>
@@ -263,7 +274,7 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
                   <span
                     key={tick}
                     onAnimationEnd={advance}
-                    className="block h-full w-full origin-left bg-sports-light"
+                    className="block h-full w-full origin-left bg-sports-light rtl:origin-right"
                     style={{
                       animation: `systems-progress-fill ${SLIDE_MS}ms linear forwards`,
                       animationPlayState: paused ? 'paused' : 'running',
@@ -277,7 +288,7 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
                       key={s.name}
                       type="button"
                       onClick={() => goTo(i)}
-                      aria-label={`Show ${s.name}`}
+                      aria-label={isAr ? `عرض ${s.name}` : `Show ${s.name}`}
                       aria-current={i === activeDot ? 'true' : undefined}
                       className={`h-2 rounded-full transition-all duration-300 ${
                         i === activeDot ? 'w-6 bg-sports-light' : 'w-2 bg-black/15 hover:bg-black/30'
@@ -289,10 +300,18 @@ export default function SportSystems({ sport }: { sport: SportDiscipline }) {
                 <button
                   type="button"
                   onClick={() => setIsPaused((p) => !p)}
-                  aria-label={isPaused ? 'Resume auto-rotation' : 'Pause auto-rotation'}
+                  aria-label={
+                    isPaused
+                      ? isAr
+                        ? 'استئناف التبديل التلقائي'
+                        : 'Resume auto-rotation'
+                      : isAr
+                        ? 'إيقاف التبديل التلقائي'
+                        : 'Pause auto-rotation'
+                  }
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-black/70 transition-colors hover:border-black/40 hover:text-black"
                 >
-                  {isPaused ? <Play className="ml-0.5 h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                  {isPaused ? <Play className="ms-0.5 h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                 </button>
               </div>
             )}

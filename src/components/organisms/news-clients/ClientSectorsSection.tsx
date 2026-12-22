@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CLIENT_SECTORS } from '@/constants/newsClientsData';
+import { CLIENT_SECTORS_AR } from '@/constants/newsClientsTranslations';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ClientSectorsSection() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const sectionRef = useRef<HTMLElement | null>(null);
   const [active, setActive] = useState(0);
   const total = CLIENT_SECTORS.length;
@@ -69,14 +73,23 @@ export default function ClientSectorsSection() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             <h2 className="sector-head text-3xl font-light leading-[1.1] tracking-tight text-black sm:text-4xl lg:text-5xl">
-              Trusted by{' '}
-              <span className="font-medium text-[#B3B3B3]">Regional Leaders</span>
+              {isAr ? (
+                <>
+                  موثوقون من{' '}
+                  <span className="font-medium text-[#B3B3B3]">رواد المنطقة</span>
+                </>
+              ) : (
+                <>
+                  Trusted by{' '}
+                  <span className="font-medium text-[#B3B3B3]">Regional Leaders</span>
+                </>
+              )}
             </h2>
 
             <p className="sector-head mt-5 max-w-sm text-sm font-light leading-relaxed text-[#5B5B5B]">
-              Major stadiums, Olympic villages, international universities,
-              hospitality destinations, and heritage clubs partnering with Khater
-              across four core sectors.
+              {isAr
+                ? 'كبرى الاستادات والقرى الأولمبية والجامعات الدولية والوجهات السياحية والأندية العريقة تتعاون مع خاطر عبر أربعة قطاعات رئيسية.'
+                : 'Major stadiums, Olympic villages, international universities, hospitality destinations, and heritage clubs partnering with Khater across four core sectors.'}
             </p>
 
             <div className="sector-head mt-8 hidden lg:block">
@@ -90,19 +103,22 @@ export default function ClientSectorsSection() {
               </div>
 
               <ul className="mt-6 space-y-2.5">
-                {CLIENT_SECTORS.map((sector, i) => (
-                  <li
-                    key={sector.id}
-                    className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-500"
-                    style={{ color: i === active ? '#000000' : '#B3B3B3' }}
-                  >
-                    <span
-                      className="h-px bg-current transition-all duration-500"
-                      style={{ width: i === active ? 40 : 16 }}
-                    />
-                    {sector.title}
-                  </li>
-                ))}
+                {CLIENT_SECTORS.map((sector, i) => {
+                  const sTitle = isAr ? CLIENT_SECTORS_AR[sector.id]?.title ?? sector.title : sector.title;
+                  return (
+                    <li
+                      key={sector.id}
+                      className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-500 rtl:tracking-normal"
+                      style={{ color: i === active ? '#000000' : '#B3B3B3' }}
+                    >
+                      <span
+                        className="h-px bg-current transition-all duration-500"
+                        style={{ width: i === active ? 40 : 16 }}
+                      />
+                      {sTitle}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -110,6 +126,7 @@ export default function ClientSectorsSection() {
           <div className="lg:col-span-8">
             {CLIENT_SECTORS.map((sector, i) => {
               const dark = i % 2 === 1;
+              const ar = isAr ? CLIENT_SECTORS_AR[sector.id] : undefined;
               return (
                 <article
                   key={sector.id}
@@ -122,7 +139,7 @@ export default function ClientSectorsSection() {
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-3 -top-8 select-none text-[9rem] font-black leading-none tracking-tighter text-transparent sm:text-[12rem]"
+                    className="pointer-events-none absolute -end-3 -top-8 select-none text-[9rem] font-black leading-none tracking-tighter text-transparent sm:text-[12rem]"
                     style={{
                       WebkitTextStroke: dark
                         ? '1.5px rgba(179,179,179,0.2)'
@@ -134,15 +151,15 @@ export default function ClientSectorsSection() {
 
                   <div className="relative">
                     <p
-                      className={`text-[11px] font-semibold uppercase tracking-[0.24em] ${
+                      className={`text-[11px] font-semibold uppercase tracking-[0.24em] rtl:tracking-normal ${
                         dark ? 'text-[#B3B3B3]' : 'text-[#5B5B5B]'
                       }`}
                     >
-                      {sector.number} — {sector.subtitle}
+                      {sector.number} — {ar?.subtitle ?? sector.subtitle}
                     </p>
 
                     <h3 className="mt-3 max-w-[80%] text-3xl font-light leading-[1.08] tracking-tight sm:text-4xl lg:text-[2.7rem]">
-                      {sector.title}
+                      {ar?.title ?? sector.title}
                     </h3>
 
                     <p
@@ -150,7 +167,7 @@ export default function ClientSectorsSection() {
                         dark ? 'text-[#B3B3B3]' : 'text-[#5B5B5B]'
                       }`}
                     >
-                      {sector.description}
+                      {ar?.description ?? sector.description}
                     </p>
 
                     <ul
@@ -160,7 +177,7 @@ export default function ClientSectorsSection() {
                           : 'border-[#B3B3B3] bg-[#B3B3B3]'
                       }`}
                     >
-                      {sector.clients.map((client) => (
+                      {(ar?.clients ?? sector.clients).map((client) => (
                         <li
                           key={client}
                           className={`flex min-h-[64px] items-center px-4 py-3 text-sm font-medium leading-snug transition-colors duration-300 ${

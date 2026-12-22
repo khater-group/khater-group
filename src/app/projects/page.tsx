@@ -14,6 +14,8 @@ import ProjectsFloatingNav from '@/components/organisms/projects/ProjectsFloatin
 import ProjectsMetricsBar from '@/components/organisms/projects/ProjectsMetricsBar';
 import { ProjectsModalProvider } from '@/components/organisms/projects/ProjectsModalProvider';
 import { ALL_PROJECTS } from '@/constants/projectsData';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -73,7 +75,23 @@ const DIVISIONS: DivisionDisplayConfig[] = [
   },
 ];
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+  const c = getPageCopy(lang).projectsPage;
+
+  const arDivisionCopy: Record<string, { name: string; title: string }> = {
+    sports: { name: 'خاطر سبورتس', title: 'الاستادات والبنية التحتية الرياضية' },
+    play: { name: 'خاطر بلاي', title: 'مناطق اللعب والترفيه' },
+    scapes: { name: 'خاطر سكيبس', title: 'اللاندسكيب المعماري والواجهات المائية' },
+    tech: { name: 'خاطر تيك', title: 'إلكترونيات الملاعب وأنظمة التوقيت' },
+    aquatics: { name: 'خاطر أكواتيكس', title: 'المسابح الأولمبية والمجمعات المائية' },
+  };
+
+  const localizedDivisions = isAr
+    ? DIVISIONS.map((d) => ({ ...d, ...arDivisionCopy[d.id] }))
+    : DIVISIONS;
+
   return (
     <ProjectsModalProvider>
       <JsonLd
@@ -86,8 +104,8 @@ export default function ProjectsPage() {
       <PageBanner
         image={projectsBanner}
         eyebrow="Projects Portfolio"
-        title="40+ Years of Landmark Projects Across MENA"
-        description="Explore Khater Group’s specialized business sectors delivering turnkey sports infrastructure, active play hubs, living landscapes, arena electronics, and competition aquatic centers."
+        title={c.bannerTitle}
+        description={c.bannerDesc}
         breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'Projects' }]}
         zoom
         grayscale={false}
@@ -96,7 +114,7 @@ export default function ProjectsPage() {
       <ProjectsMetricsBar />
 
       <div className="divide-y divide-[#B3B3B3]/30">
-        {DIVISIONS.map((division, idx) => (
+        {localizedDivisions.map((division, idx) => (
           <DivisionProjectsSection
             key={division.id}
             division={division}
@@ -106,7 +124,7 @@ export default function ProjectsPage() {
         ))}
       </div>
 
-      <ProjectsFloatingNav divisions={DIVISIONS} />
+      <ProjectsFloatingNav divisions={localizedDivisions} />
     </ProjectsModalProvider>
   );
 }

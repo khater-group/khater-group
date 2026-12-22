@@ -1,8 +1,37 @@
 import Link from 'next/link';
 import { DIVISIONS } from '@/constants/site';
 import { resolveAssetSrc } from '@/lib/assets';
+import { getServerLang } from '@/lib/i18n-server';
 import type { DivisionSlug } from '@/types/site';
 import EcosystemGridAnimator from './EcosystemGridAnimator';
+
+const AR_SISTER_COPY: Record<DivisionSlug, { name: string; subtitle: string; desc: string }> = {
+  sports: {
+    name: 'خاطر سبورتس',
+    subtitle: 'الاستادات والبنية التحتية الرياضية',
+    desc: 'تمثل خاطر سبورتس الركيزة الأساسية للمجموعة، وتتكامل بسلاسة مع شركاتنا الشقيقة المتخصصة لتسليم مشاريع متكاملة.',
+  },
+  play: {
+    name: 'خاطر بلاي',
+    subtitle: 'مناطق اللعب والترفيه النشط',
+    desc: 'تمثل خاطر بلاي ركيزة الترفيه الإبداعي، وتتكامل مع شركاتنا الشقيقة لتنفيذ بيئات لعب آمنة ومتكاملة.',
+  },
+  scapes: {
+    name: 'خاطر سكيبس',
+    subtitle: 'اللاندسكيب والمساحات الحضرية',
+    desc: 'تمثل خاطر سكيبس ركيزة اللاندسكيب البيئي، وتتكامل مع شركاتنا الشقيقة لتنفيذ مساحات حضرية متكاملة.',
+  },
+  tech: {
+    name: 'خاطر تيك',
+    subtitle: 'إلكترونيات وأنظمة الملاعب',
+    desc: 'تمثل خاطر تيك ركيزة إلكترونيات وإنارة الملاعب، وتتكامل مع شركاتنا الشقيقة لتسليم منشآت ذكية متكاملة.',
+  },
+  aquatics: {
+    name: 'خاطر أكواتيكس',
+    subtitle: 'المسابح الأولمبية والمنشآت المائية',
+    desc: 'تمثل خاطر أكواتيكس ركيزة الهندسة المائية، وتتكامل مع شركاتنا الشقيقة لتسليم مجمعات سباحة متكاملة.',
+  },
+};
 
 interface SisterDivisionMeta {
   slug: DivisionSlug;
@@ -61,14 +90,19 @@ interface DivisionEcosystemProps {
   description: string;
 }
 
-export default function DivisionEcosystem({
+export default async function DivisionEcosystem({
   currentSlug,
   description,
 }: DivisionEcosystemProps) {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
   const sisters = ALL_SISTERS.filter((s) => s.slug !== currentSlug).map((s) => {
     const divisionInfo = DIVISIONS.find((d) => d.slug === s.slug)!;
+    const ar = AR_SISTER_COPY[s.slug];
     return {
       ...s,
+      name: isAr ? ar.name : s.name,
+      subtitle: isAr ? ar.subtitle : s.subtitle,
       markMain: divisionInfo.markMain,
       markTriangle: divisionInfo.markTriangle,
     };
@@ -83,12 +117,20 @@ export default function DivisionEcosystem({
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-10 md:flex-row md:items-end">
           <div>
-            <h2 className="text-4xl font-light tracking-tight text-brand-black sm:text-5xl lg:text-6xl">
-              One Vision. <span className="font-medium text-black/60">Five Specialized Sectors.</span>
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
+              {isAr ? (
+                <>
+                  رؤية واحدة. <span className="font-medium text-black/60">خمسة قطاعات متخصصة.</span>
+                </>
+              ) : (
+                <>
+                  One Vision. <span className="font-medium text-black/60">Five Specialized Sectors.</span>
+                </>
+              )}
             </h2>
           </div>
           <p className="max-w-md text-base font-light leading-relaxed text-black/70">
-            {description}
+            {isAr ? AR_SISTER_COPY[currentSlug]?.desc ?? description : description}
           </p>
         </div>
 

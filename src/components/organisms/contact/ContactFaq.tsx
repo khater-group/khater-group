@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CONTACT_FAQS } from '@/constants/contactData';
+import { CONTACT_FAQS_AR } from '@/constants/contactTranslations';
 
 export default function ContactFaq() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggleIndex = (idx: number) => {
@@ -17,16 +21,28 @@ export default function ContactFaq() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl">
-              Common Questions <br />
-              <span className="font-medium text-black/50">Before Inquiring</span>
+              {isAr ? (
+                <>
+                  الأسئلة الشائعة <br />
+                  <span className="font-medium text-black/50">قبل التواصل</span>
+                </>
+              ) : (
+                <>
+                  Common Questions <br />
+                  <span className="font-medium text-black/50">Before Inquiring</span>
+                </>
+              )}
             </h2>
             <p className="mt-4 text-sm font-light leading-relaxed text-black/70">
-              Find immediate answers regarding our bidding procedures, international certifications, regional operations, and on-site engineering surveys.
+              {isAr
+                ? 'إجابات سريعة حول إجراءات المناقصات والاعتمادات الدولية والعمليات الإقليمية والمعاينات الهندسية الميدانية.'
+                : 'Find immediate answers regarding our bidding procedures, international certifications, regional operations, and on-site engineering surveys.'}
             </p>
           </div>
 
           <div className="space-y-3.5 lg:col-span-8">
-            {CONTACT_FAQS.map((faq, idx) => {
+            {CONTACT_FAQS.map((rawFaq, idx) => {
+              const faq = isAr ? CONTACT_FAQS_AR[idx] ?? rawFaq : rawFaq;
               const isOpen = openIndex === idx;
               return (
                 <div
@@ -37,9 +53,9 @@ export default function ContactFaq() {
                     type="button"
                     onClick={() => toggleIndex(idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between p-5 text-left transition hover:bg-black/[0.01] sm:p-6"
+                    className="flex w-full items-center justify-between p-5 text-start transition hover:bg-black/[0.01] sm:p-6"
                   >
-                    <span className="pr-4 text-sm font-medium text-brand-black sm:text-base">
+                    <span className="pe-4 text-sm font-medium text-brand-black sm:text-base">
                       {faq.question}
                     </span>
                     <span

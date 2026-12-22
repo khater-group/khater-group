@@ -10,12 +10,14 @@ import {
   type TouchEvent,
 } from 'react';
 import { gsap } from 'gsap';
-import sportImg from '@/assets/hero/khater-sport.jpg';
-import passionImg from '@/assets/ksa/khater-sport_1.png';
-import qualityImg from '@/assets/ksa/khater-sport_2.png';
+import sportImg from '@/assets/ksa/khater-sport.jpeg';
+import passionImg from '@/assets/ksa/khater-aquatics.jpeg';
+import qualityImg from '@/assets/ksa/khater-landscape.jpeg';
 import sportsMarkMain from '@/assets/logos/khater-sports-main.png';
 import sportsMarkTriangle from '@/assets/logos/khater-sports-triangle.png';
 import Container from '@/components/atoms/Container';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 
 const SLIDE_DURATION_MS = 6000;
@@ -31,24 +33,24 @@ interface KsaSlide {
 
 const slides: KsaSlide[] = [
   {
-    id: 'stadiums',
+    id: 'sports',
     code: '01',
-    title: 'Stadiums & Turf',
-    standard: 'FIFA Quality Pro',
+    title: 'Sports Venues',
+    standard: 'FIFA · World Athletics · FIBA',
     src: sportImg,
   },
   {
-    id: 'tracks',
+    id: 'aquatics',
     code: '02',
-    title: 'Athletics Tracks',
-    standard: 'World Athletics',
+    title: 'Aquatics',
+    standard: 'Built for performance',
     src: passionImg,
   },
   {
-    id: 'courts',
+    id: 'landscape',
     code: '03',
-    title: 'Championship Courts',
-    standard: 'WSF · ITF · FIBA',
+    title: 'Landscape',
+    standard: 'Built around the game',
     src: qualityImg,
   },
 ];
@@ -56,10 +58,13 @@ const slides: KsaSlide[] = [
 const wrapIndex = (index: number) => (index + slides.length) % slides.length;
 
 export default function KsaHero() {
+  const { lang } = useLanguage();
+  const t = getTranslations(lang);
   const [active, setActive] = useState(0);
   const [sessionKey, setSessionKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  const bgZoomRef = useRef<HTMLDivElement | null>(null);
   const imageRefs = useRef<Array<HTMLImageElement | null>>([]);
   const sportsMarkMainRef = useRef<HTMLImageElement | null>(null);
   const sportsMarkTriangleRef = useRef<HTMLImageElement | null>(null);
@@ -128,6 +133,27 @@ export default function KsaHero() {
       window.removeEventListener('pageshow', handlePageShow);
     };
   }, [resetHeroToInitial]);
+
+  useEffect(() => {
+    const wrapper = bgZoomRef.current;
+    if (!wrapper || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const tween = gsap.fromTo(
+      wrapper,
+      { scale: 1, transformOrigin: '50% 50%' },
+      {
+        scale: 1.12,
+        duration: 9,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+      }
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const previousIndex = lastActiveRef.current;
@@ -252,7 +278,10 @@ export default function KsaHero() {
   };
 
   const scrollToOverview = () => {
-    document.getElementById('ksa-overview')?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById('ksa-overview');
+    if (!target) return;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
+    window.scrollTo({ top, behavior: 'smooth' });
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -275,7 +304,7 @@ export default function KsaHero() {
   return (
     <section
       aria-label="Khater Sports Saudi Arabia hero"
-      className="relative isolate h-svh min-h-[720px] overflow-hidden bg-brand-black text-white outline-none"
+      className="relative isolate h-[90svh] min-h-[540px] overflow-hidden bg-brand-black text-white outline-none sm:h-svh sm:min-h-[640px] md:min-h-[720px]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
@@ -288,8 +317,8 @@ export default function KsaHero() {
         }
       `}</style>
 
-      {/* Full-bleed background imagery */}
-      <div className="absolute inset-0 -z-20" aria-hidden="true">
+      {/* Full-bleed background imagery with subtle breathing zoom */}
+      <div ref={bgZoomRef} className="absolute inset-0 -z-20 will-change-transform" aria-hidden="true">
         {slides.map((slide, index) => (
           <img
             key={slide.id}
@@ -333,12 +362,12 @@ export default function KsaHero() {
           />
         </div>
 
-        <h1 className="mt-[1.4vw] text-[clamp(34px,3.7vw,76px)] font-semibold leading-none tracking-[-0.04em]">
-          Khater Sports
+        <h1 className="mt-[1.4vw] text-[clamp(34px,3.7vw,76px)] font-semibold leading-none tracking-[-0.04em] rtl:tracking-normal">
+          {t.ksaHome.heroBrand}
         </h1>
 
-        <p className="mt-[2.4vw] max-w-[90vw] text-[clamp(10px,1.1vw,22px)] font-medium uppercase tracking-[0.36em] text-white/85 md:mt-[2.6vw]">
-          Saudi Arabia. Championship Sports Venues.
+        <p className="mt-[2.4vw] max-w-[90vw] text-[clamp(10px,1.1vw,22px)] font-medium uppercase tracking-[0.36em] text-white/85 rtl:tracking-normal md:mt-[2.6vw]">
+          {t.ksaHome.heroSlogan}
         </p>
       </div>
 
@@ -377,17 +406,22 @@ export default function KsaHero() {
         <Container className="px-0 sm:px-6">
           <nav
             aria-label="Khater Sports KSA specialties"
-            className="grid grid-cols-3 divide-x divide-white/15"
+            className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-white/15"
           >
             {slides.map((slide, index) => {
               const isActive = index === active;
+              const copy =
+                t.ksaHome.heroSlides[slide.id as keyof typeof t.ksaHome.heroSlides] ?? {
+                  title: slide.title,
+                  standard: slide.standard,
+                };
               return (
                 <button
                   key={slide.id}
                   type="button"
                   onClick={() => selectSlide(index)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`group relative flex flex-col items-start px-4 py-4 text-left transition-colors sm:px-6 sm:py-5 ${
+                  className={`group relative flex flex-col items-start px-4 py-4 text-start transition-colors sm:px-6 sm:py-5 ${
                     isActive
                       ? 'bg-white/[0.06] text-white'
                       : 'text-white/55 hover:bg-white/[0.03] hover:text-white/85'
@@ -410,14 +444,14 @@ export default function KsaHero() {
                     )}
                   </span>
 
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-white/45 group-hover:text-white/70">
+                  <span className="text-[10px] font-semibold tracking-[0.2em] text-white/45 tabular-nums group-hover:text-white/70">
                     {slide.code}
                   </span>
                   <span className="mt-1 text-xs font-semibold tracking-tight sm:text-sm md:text-base">
-                    {slide.title}
+                    {copy.title}
                   </span>
                   <span className="mt-0.5 hidden text-[11px] font-light tracking-wide text-white/60 sm:block">
-                    {slide.standard}
+                    {copy.standard}
                   </span>
                 </button>
               );

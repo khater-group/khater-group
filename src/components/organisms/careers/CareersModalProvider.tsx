@@ -24,6 +24,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import {
   DIVISIONS_FILTER,
   EDUCATION_LEVELS,
@@ -32,7 +33,45 @@ import {
   LOCATIONS_LIST,
   NOTICE_PERIODS,
 } from '@/constants/careersData';
+import { DIVISIONS_FILTER_AR } from '@/constants/careersTranslations';
 import type { CareerFormState, JobOpening } from '@/types/careers';
+
+const AR_LOCATIONS: Record<string, string> = {
+  'Cairo (HQ - Nasr City / Sites)': 'القاهرة (المقر الرئيسي — مدينة نصر / المواقع)',
+  'New Administrative Capital': 'العاصمة الإدارية الجديدة',
+  'Giza / 6th of October': 'الجيزة / 6 أكتوبر',
+  Alexandria: 'الإسكندرية',
+  'Red Sea / Coastal Sites': 'البحر الأحمر / المواقع الساحلية',
+  'Riyadh, Saudi Arabia': 'الرياض، المملكة العربية السعودية',
+  'Other / Willing to Relocate': 'أخرى / مستعد للانتقال',
+};
+
+const AR_EXPERIENCE: Record<string, string> = {
+  'Fresh Graduate (< 1 year)': 'حديث التخرج (أقل من سنة)',
+  '1 - 3 Years': '1 – 3 سنوات',
+  '3 - 5 Years': '3 – 5 سنوات',
+  '5 - 8 Years': '5 – 8 سنوات',
+  '8 - 12 Years': '8 – 12 سنة',
+  '12+ Years (Executive / Director)': '+12 سنة (إدارة تنفيذية)',
+};
+
+const AR_EDUCATION: Record<string, string> = {
+  'Bachelor of Civil Engineering': 'بكالوريوس الهندسة المدنية',
+  'Bachelor of Architectural Engineering': 'بكالوريوس الهندسة المعمارية',
+  'Bachelor of Mechanical / Electrical Engineering': 'بكالوريوس الهندسة الميكانيكية / الكهربائية',
+  'Bachelor of Business / Commerce': 'بكالوريوس إدارة الأعمال / التجارة',
+  'Diploma / Technical Institute Certificate': 'دبلوم / معهد فني هندسي',
+  'Master’s Degree / Postgraduate': 'ماجستير / دراسات عليا',
+  'Other Degree': 'مؤهل آخر',
+};
+
+const AR_NOTICE: Record<string, string> = {
+  'Immediately Available': 'متاح فوراً',
+  '2 Weeks': 'أسبوعان',
+  '1 Month': 'شهر واحد',
+  '2 Months': 'شهران',
+  '3 Months': '3 أشهر',
+};
 
 interface CareersModalContextValue {
   openApplyModal: (job?: JobOpening | null) => void;
@@ -96,6 +135,8 @@ function CareerApplyModal({
   onClose: () => void;
   initialJob?: JobOpening | null;
 }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [formData, setFormData] = useState<CareerFormState>(FORM_DEFAULTS);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
@@ -263,17 +304,23 @@ function CareerApplyModal({
       >
         <div className="flex items-center justify-between border-b border-[#B3B3B3]/40 bg-[#FAFAFA] px-6 py-5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#5B5B5B]">
-              <span>Khater Group Careers Portal</span>
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#5B5B5B] rtl:tracking-normal">
+              <span>{isAr ? 'بوابة التوظيف — مجموعة خاطر' : 'Khater Group Careers Portal'}</span>
             </div>
             <h3
               id="career-modal-title"
               className="mt-1 text-xl font-normal tracking-tight text-black sm:text-2xl"
             >
               {isSuccess
-                ? 'Application Successfully Submitted'
+                ? isAr
+                  ? 'تم إرسال طلبك بنجاح'
+                  : 'Application Successfully Submitted'
                 : initialJob
-                ? `Apply for ${initialJob.title}`
+                ? isAr
+                  ? `التقديم على: ${initialJob.title}`
+                  : `Apply for ${initialJob.title}`
+                : isAr
+                ? 'استمارة التقديم — مجموعة خاطر'
                 : 'Khater Group Job Application'}
             </h3>
           </div>
@@ -297,8 +344,8 @@ function CareerApplyModal({
               </div>
 
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
-                  APPLICATION REFERENCE NUMBER
+                <span className="font-mono text-xs uppercase tracking-widest text-[#737373] rtl:tracking-normal">
+                  {isAr ? 'الرقم المرجعي للطلب' : 'APPLICATION REFERENCE NUMBER'}
                 </span>
                 <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-black">
                   {referenceCode}
@@ -307,40 +354,61 @@ function CareerApplyModal({
 
               <div className="mx-auto max-w-lg space-y-2 text-sm font-light text-[#5B5B5B]">
                 <p>
-                  Thank you, <strong className="font-semibold text-black">{formData.fullName}</strong>.
-                  Your application for <strong className="font-semibold text-black">{formData.position}</strong> has been
-                  safely registered in our recruitment system.
+                  {isAr ? (
+                    <>
+                      شكراً لك، <strong className="font-semibold text-black">{formData.fullName}</strong>. تم تسجيل طلبك لوظيفة{' '}
+                      <strong className="font-semibold text-black">{formData.position}</strong> بنجاح في نظام التوظيف لدينا.
+                    </>
+                  ) : (
+                    <>
+                      Thank you, <strong className="font-semibold text-black">{formData.fullName}</strong>.
+                      Your application for <strong className="font-semibold text-black">{formData.position}</strong> has been
+                      safely registered in our recruitment system.
+                    </>
+                  )}
                 </p>
                 <p className="text-xs text-[#737373]">
-                  A confirmation receipt and technical evaluation update will be delivered to{' '}
+                  {isAr ? 'سيتم إرسال تأكيد الاستلام وتحديثات التقييم الفني إلى ' : 'A confirmation receipt and technical evaluation update will be delivered to '}
                   <span className="font-medium text-black">{formData.email}</span>.
                 </p>
               </div>
 
-              <div className="space-y-3 border border-[#B3B3B3]/40 bg-[#FAFAFA] p-5 text-left">
-                <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black">
-                  What Happens Next?
+              <div className="space-y-3 border border-[#B3B3B3]/40 bg-[#FAFAFA] p-5 text-start">
+                <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                  {isAr ? 'الخطوات القادمة' : 'What Happens Next?'}
                 </h4>
                 <ol className="space-y-2.5 text-xs text-[#5B5B5B]">
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono font-bold text-black">01.</span>
                     <span>
-                      <strong className="font-medium text-black">Technical Profile Review:</strong>{' '}
-                      Our engineering division directors evaluate your qualifications and portfolio.
+                      <strong className="font-medium text-black">
+                        {isAr ? 'مراجعة الملف الفني:' : 'Technical Profile Review:'}
+                      </strong>{' '}
+                      {isAr
+                        ? 'يقوم مديرو القطاعات الهندسية بتقييم مؤهلاتك وسابقة أعمالك.'
+                        : 'Our engineering division directors evaluate your qualifications and portfolio.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono font-bold text-black">02.</span>
                     <span>
-                      <strong className="font-medium text-black">Candidate Contact:</strong> Qualified candidates
-                      are contacted by HR within 3-5 business days for an initial interview.
+                      <strong className="font-medium text-black">
+                        {isAr ? 'التواصل مع المرشحين:' : 'Candidate Contact:'}
+                      </strong>{' '}
+                      {isAr
+                        ? 'يتواصل فريق الموارد البشرية مع المرشحين المؤهلين خلال 3 إلى 5 أيام عمل لتحديد مقابلة مبدئية.'
+                        : 'Qualified candidates are contacted by HR within 3-5 business days for an initial interview.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono font-bold text-black">03.</span>
                     <span>
-                      <strong className="font-medium text-black">Technical &amp; Site Discussion:</strong> In-depth
-                      review with our technical office or site project management.
+                      <strong className="font-medium text-black">
+                        {isAr ? 'المقابلة الفنية والميدانية:' : 'Technical & Site Discussion:'}
+                      </strong>{' '}
+                      {isAr
+                        ? 'مناقشة تفصيلية مع المكتب الفني أو إدارة مشاريع المواقع.'
+                        : 'In-depth review with our technical office or site project management.'}
                     </span>
                   </li>
                 </ol>
@@ -350,31 +418,31 @@ function CareerApplyModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="bg-black px-8 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B]"
+                  className="bg-black px-8 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B] rtl:tracking-normal"
                 >
-                  Done / Close Window
+                  {isAr ? 'تم / إغلاق النافذة' : 'Done / Close Window'}
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div>
-                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black">
+                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
                   <User className="h-3.5 w-3.5 text-black" />
-                  <span>Personal &amp; Contact Information</span>
+                  <span>{isAr ? 'البيانات الشخصية ومعلومات التواصل' : 'Personal & Contact Information'}</span>
                 </h4>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-black">
-                      Full Name <span className="text-[#5B5B5B]">*</span>
+                      {isAr ? 'الاسم الكامل' : 'Full Name'} <span className="text-[#5B5B5B]">*</span>
                     </label>
                     <input
                       type="text"
                       name="fullName"
                       value={formData.fullName}
                       onChange={handleChange}
-                      placeholder="e.g. Eng. Ahmed Mostafa"
+                      placeholder={isAr ? 'مثال: م. أحمد مصطفى' : 'e.g. Eng. Ahmed Mostafa'}
                       className={`mt-1.5 w-full border ${
                         errors.fullName ? 'border-[#5B5B5B] bg-neutral-50' : 'border-[#B3B3B3]/60'
                       } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none`}
@@ -389,17 +457,18 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Email Address <span className="text-[#5B5B5B]">*</span>
+                      {isAr ? 'البريد الإلكتروني' : 'Email Address'} <span className="text-[#5B5B5B]">*</span>
                     </label>
                     <input
                       type="email"
                       name="email"
+                      dir="ltr"
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="e.g. ahmed@domain.com"
                       className={`mt-1.5 w-full border ${
                         errors.email ? 'border-[#5B5B5B] bg-neutral-50' : 'border-[#B3B3B3]/60'
-                      } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none`}
+                      } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none rtl:text-end`}
                     />
                     {errors.email && (
                       <p className="mt-1 flex items-center gap-1 text-xs text-[#5B5B5B]">
@@ -411,17 +480,18 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Mobile Number <span className="text-[#5B5B5B]">*</span>
+                      {isAr ? 'رقم الهاتف المحمول' : 'Mobile Number'} <span className="text-[#5B5B5B]">*</span>
                     </label>
                     <input
                       type="tel"
                       name="phone"
+                      dir="ltr"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="e.g. +20 100 123 4567"
+                      placeholder="+20 100 123 4567"
                       className={`mt-1.5 w-full border ${
                         errors.phone ? 'border-[#5B5B5B] bg-neutral-50' : 'border-[#B3B3B3]/60'
-                      } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none`}
+                      } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none rtl:text-end`}
                     />
                     {errors.phone && (
                       <p className="mt-1 flex items-center gap-1 text-xs text-[#5B5B5B]">
@@ -433,7 +503,7 @@ function CareerApplyModal({
 
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-black">
-                      Current Location / City
+                      {isAr ? 'الموقع الحالي / المدينة' : 'Current Location / City'}
                     </label>
                     <select
                       name="location"
@@ -443,7 +513,7 @@ function CareerApplyModal({
                     >
                       {LOCATIONS_LIST.map((loc) => (
                         <option key={loc} value={loc}>
-                          {loc}
+                          {isAr ? AR_LOCATIONS[loc] ?? loc : loc}
                         </option>
                       ))}
                     </select>
@@ -452,15 +522,15 @@ function CareerApplyModal({
               </div>
 
               <div>
-                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black">
+                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
                   <Briefcase className="h-3.5 w-3.5 text-black" />
-                  <span>Target Role &amp; Division</span>
+                  <span>{isAr ? 'الوظيفة والقطاع المستهدف' : 'Target Role & Division'}</span>
                 </h4>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Sector / Business Division
+                      {isAr ? 'القطاع / الشركة المتخصصة' : 'Sector / Business Division'}
                     </label>
                     <select
                       name="division"
@@ -470,7 +540,7 @@ function CareerApplyModal({
                     >
                       {DIVISIONS_FILTER.filter((d) => d.id !== 'all').map((div) => (
                         <option key={div.id} value={div.id}>
-                          {div.label}
+                          {isAr ? DIVISIONS_FILTER_AR[div.id] ?? div.label : div.label}
                         </option>
                       ))}
                     </select>
@@ -478,14 +548,14 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Position Applied For <span className="text-[#5B5B5B]">*</span>
+                      {isAr ? 'المسمى الوظيفي المتقدم له' : 'Position Applied For'} <span className="text-[#5B5B5B]">*</span>
                     </label>
                     <input
                       type="text"
                       name="position"
                       value={formData.position}
                       onChange={handleChange}
-                      placeholder="e.g. Technical Office Engineer"
+                      placeholder={isAr ? 'مثال: مهندس مكتب فني' : 'e.g. Technical Office Engineer'}
                       className={`mt-1.5 w-full border ${
                         errors.position ? 'border-[#5B5B5B] bg-neutral-50' : 'border-[#B3B3B3]/60'
                       } bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none`}
@@ -500,7 +570,7 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Years of Experience
+                      {isAr ? 'سنوات الخبرة' : 'Years of Experience'}
                     </label>
                     <select
                       name="experience"
@@ -510,7 +580,7 @@ function CareerApplyModal({
                     >
                       {EXPERIENCE_LEVELS.map((exp) => (
                         <option key={exp} value={exp}>
-                          {exp}
+                          {isAr ? AR_EXPERIENCE[exp] ?? exp : exp}
                         </option>
                       ))}
                     </select>
@@ -518,7 +588,7 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Highest Degree / Major
+                      {isAr ? 'المؤهل العلمي / التخصص' : 'Highest Degree / Major'}
                     </label>
                     <select
                       name="education"
@@ -528,7 +598,7 @@ function CareerApplyModal({
                     >
                       {EDUCATION_LEVELS.map((edu) => (
                         <option key={edu} value={edu}>
-                          {edu}
+                          {isAr ? AR_EDUCATION[edu] ?? edu : edu}
                         </option>
                       ))}
                     </select>
@@ -536,21 +606,21 @@ function CareerApplyModal({
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Current / Recent Employer (Optional)
+                      {isAr ? 'جهة العمل الحالية / السابقة (اختياري)' : 'Current / Recent Employer (Optional)'}
                     </label>
                     <input
                       type="text"
                       name="currentEmployer"
                       value={formData.currentEmployer}
                       onChange={handleChange}
-                      placeholder="Company name"
+                      placeholder={isAr ? 'اسم الشركة' : 'Company name'}
                       className="mt-1.5 w-full border border-[#B3B3B3]/60 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-black">
-                      Notice Period
+                      {isAr ? 'فترة الإخطار' : 'Notice Period'}
                     </label>
                     <select
                       name="noticePeriod"
@@ -560,7 +630,7 @@ function CareerApplyModal({
                     >
                       {NOTICE_PERIODS.map((p) => (
                         <option key={p} value={p}>
-                          {p}
+                          {isAr ? AR_NOTICE[p] ?? p : p}
                         </option>
                       ))}
                     </select>
@@ -569,9 +639,9 @@ function CareerApplyModal({
               </div>
 
               <div>
-                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black">
+                <h4 className="flex items-center gap-2 border-b border-[#B3B3B3]/30 pb-2 font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
                   <UploadCloud className="h-3.5 w-3.5 text-black" />
-                  <span>Resume &amp; Documents <span className="text-[#5B5B5B]">*</span></span>
+                  <span>{isAr ? 'السيرة الذاتية والمستندات' : 'Resume & Documents'} <span className="text-[#5B5B5B]">*</span></span>
                 </h4>
 
                 <div className="mt-3">
@@ -595,10 +665,10 @@ function CareerApplyModal({
                     >
                       <UploadCloud className="mx-auto h-8 w-8 text-[#737373]" />
                       <p className="mt-2 text-sm font-medium text-black">
-                        Click to browse or drag and drop your CV here
+                        {isAr ? 'اضغط للاختيار أو اسحب السيرة الذاتية هنا' : 'Click to browse or drag and drop your CV here'}
                       </p>
                       <p className="mt-1 text-xs text-[#737373]">
-                        Supports PDF, DOC, DOCX up to 10MB
+                        {isAr ? 'يدعم ملفات PDF و DOC و DOCX بحد أقصى 10 ميجابايت' : 'Supports PDF, DOC, DOCX up to 10MB'}
                       </p>
                     </div>
                   ) : (
@@ -612,7 +682,7 @@ function CareerApplyModal({
                             {file.name}
                           </p>
                           <p className="text-xs text-[#737373]">
-                            {(file.size / (1024 * 1024)).toFixed(2)} MB • Ready for submission
+                            {(file.size / (1024 * 1024)).toFixed(2)} MB • {isAr ? 'جاهز للإرسال' : 'Ready for submission'}
                           </p>
                         </div>
                       </div>
@@ -621,7 +691,7 @@ function CareerApplyModal({
                         type="button"
                         onClick={handleRemoveFile}
                         className="p-2 text-[#737373] transition-colors hover:text-black"
-                        title="Remove file"
+                        title={isAr ? 'إزالة الملف' : 'Remove file'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -640,52 +710,59 @@ function CareerApplyModal({
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-black">
-                    LinkedIn Profile or Engineering Portfolio URL (Optional)
+                    {isAr ? 'رابط LinkedIn أو معرض الأعمال (اختياري)' : 'LinkedIn Profile or Engineering Portfolio URL (Optional)'}
                   </label>
                   <input
                     type="url"
                     name="portfolioUrl"
+                    dir="ltr"
                     value={formData.portfolioUrl}
                     onChange={handleChange}
-                    placeholder="https://linkedin.com/in/... or drive portfolio link"
-                    className="mt-1.5 w-full border border-[#B3B3B3]/60 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none"
+                    placeholder="https://linkedin.com/in/..."
+                    className="mt-1.5 w-full border border-[#B3B3B3]/60 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none rtl:text-end"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-black">
-                    Brief Introduction / Cover Note (Optional)
+                    {isAr ? 'نبذة مختصرة / خطاب تعريفي (اختياري)' : 'Brief Introduction / Cover Note (Optional)'}
                   </label>
                   <textarea
                     rows={3}
                     name="coverLetter"
                     value={formData.coverLetter}
                     onChange={handleChange}
-                    placeholder="Briefly highlight relevant construction projects, specialized software skills, or why you want to join Khater..."
+                    placeholder={
+                      isAr
+                        ? 'اذكر باختصار أبرز مشاريعك أو مهاراتك الهندسية أو سبب رغبتك في الانضمام إلى خاطر...'
+                        : 'Briefly highlight relevant construction projects, specialized software skills, or why you want to join Khater...'
+                    }
                     className="mt-1.5 w-full resize-none border border-[#B3B3B3]/60 bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col items-center justify-between gap-4 border-t border-[#B3B3B3]/40 pt-4 sm:flex-row">
-                <span className="text-center text-[11px] text-[#737373] sm:text-left">
-                  By submitting, you agree to our confidential talent evaluation policy.
+                <span className="text-center text-[11px] text-[#737373] sm:text-start">
+                  {isAr
+                    ? 'بإرسال الطلب فإنك توافق على سياسة التقييم السرية للمواهب.'
+                    : 'By submitting, you agree to our confidential talent evaluation policy.'}
                 </span>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex w-full items-center justify-center gap-2 bg-black px-8 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B] disabled:opacity-50 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 bg-black px-8 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B] disabled:opacity-50 rtl:tracking-normal sm:w-auto"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Transmitting Application...</span>
+                      <span>{isAr ? 'جاري إرسال الطلب...' : 'Transmitting Application...'}</span>
                     </>
                   ) : (
                     <>
-                      <Send className="h-3.5 w-3.5" />
-                      <span>Submit Application</span>
+                      <Send className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                      <span>{isAr ? 'إرسال الطلب' : 'Submit Application'}</span>
                     </>
                   )}
                 </button>

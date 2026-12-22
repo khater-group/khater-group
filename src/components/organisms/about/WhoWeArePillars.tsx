@@ -2,37 +2,20 @@
 
 import { useState } from 'react';
 import { Award, Globe, HardHat, Plus } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getPageCopy } from '@/constants/pagesTranslations';
 
-const PILLARS = [
-  {
-    id: 'quality',
-    icon: Award,
-    title: 'Unmatched Quality',
-    text: 'Strong partnerships with world-renowned accredited firms have made us the supplier of choice for anyone looking to build a state-of-the-art sports facility.',
-    tag: '21 international partners',
-  },
-  {
-    id: 'engineers',
-    icon: HardHat,
-    title: 'Expert Engineers',
-    text: 'We are proud to have the best sports construction engineers and technicians in the region, ensuring that every project is delivered with superior quality and international standards.',
-    tag: 'International standards',
-  },
-  {
-    id: 'reach',
-    icon: Globe,
-    title: 'Regional Reach',
-    text: 'With over 40 years of proven success in every governorate in Egypt, we have started to expand our market regionally to become the trusted sports expert in Africa and the Middle East.',
-    tag: 'Egypt · Saudi Arabia · Sudan · Libya · Palestine · Somaliland',
-  },
-];
+const PILLAR_ICONS = [Award, HardHat, Globe];
 
 export default function WhoWeArePillars() {
+  const { lang } = useLanguage();
+  const pillars = getPageCopy(lang).aboutPage.pillars;
   const [active, setActive] = useState(0);
 
   return (
     <div className="mt-12 border-t border-white/15">
-      {PILLARS.map(({ id, icon: Icon, title, text, tag }, i) => {
+      {pillars.map(({ id, title, text, tag }, i) => {
+        const Icon = PILLAR_ICONS[i];
         const open = active === i;
 
         return (
@@ -41,7 +24,7 @@ export default function WhoWeArePillars() {
               type="button"
               onClick={() => setActive(open ? -1 : i)}
               aria-expanded={open}
-              className="group flex w-full items-center gap-5 py-5 text-left"
+              className="group flex w-full items-center gap-5 py-5 text-start"
             >
               <span
                 className={`w-7 font-mono text-xs tabular-nums transition duration-300 ${

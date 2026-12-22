@@ -9,6 +9,8 @@ import cibLogo from '@/assets/championships/logos/cib.jpg';
 import psaLogo from '@/assets/championships/logos/psa.png';
 import wadiDeglaLogo from '@/assets/championships/logos/wadi_degla.png';
 import wingedSolarLogo from '@/assets/championships/logos/winged-solar.webp';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 
 const SLIDE_INTERVAL_MS = 3000;
@@ -36,6 +38,8 @@ interface ChampionshipsSectionProps {
 export default function ChampionshipsSection({
   backgroundImage = defaultChampionshipsBg,
 }: ChampionshipsSectionProps) {
+  const { lang } = useLanguage();
+  const t = getTranslations(lang);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const swipeStartX = useRef<number | null>(null);
@@ -77,12 +81,12 @@ export default function ChampionshipsSection({
       />
 
       <div className="relative mx-auto flex h-full max-w-[1440px] flex-col justify-between">
-        <div className="pt-2 text-left md:pt-4">
+        <div className="pt-2 text-start md:pt-4">
           <h2
             id="championships-heading"
             className="text-3xl font-light tracking-tight text-black sm:text-4xl md:text-5xl"
           >
-            Our Championships
+            {t.egHome.championshipsHeading}
           </h2>
         </div>
 
@@ -100,8 +104,8 @@ export default function ChampionshipsSection({
             }
           }}
         >
-          <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-charcoal md:text-xs">
-            <span>Championship highlights</span>
+          <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-charcoal rtl:tracking-normal md:text-xs">
+            <span>{t.egHome.championshipsHighlights}</span>
             <span className="font-mono tabular-nums text-brand-black">
               {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
@@ -115,7 +119,7 @@ export default function ChampionshipsSection({
                 aria-label="Previous championship"
                 className="grid h-11 w-11 place-items-center rounded-full border border-black/15 text-brand-black transition-colors hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-14 md:w-14"
               >
-                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+                <ChevronLeft aria-hidden="true" className="h-5 w-5 rtl:rotate-180" />
               </button>
 
               <div
@@ -168,8 +172,8 @@ export default function ChampionshipsSection({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-charcoal md:text-xs">
-                    Championship
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-charcoal rtl:tracking-normal md:text-xs">
+                    {t.egHome.championshipsLabel}
                   </p>
                   <h3 className="truncate text-lg font-medium leading-tight tracking-[-0.03em] text-brand-black md:text-3xl">
                     {activeChampionship.name}
@@ -186,7 +190,7 @@ export default function ChampionshipsSection({
                 aria-label="Next championship"
                 className="grid h-11 w-11 place-items-center rounded-full border border-black/15 text-brand-black transition-colors hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-14 md:w-14"
               >
-                <ChevronRight aria-hidden="true" className="h-5 w-5" />
+                <ChevronRight aria-hidden="true" className="h-5 w-5 rtl:rotate-180" />
               </button>
             </div>
 
@@ -215,7 +219,7 @@ export default function ChampionshipsSection({
                         key={activeIndex}
                         aria-hidden="true"
                         onAnimationEnd={showNext}
-                        className="champ-fill absolute inset-y-0 left-0 block rounded-full bg-brand-black"
+                        className="champ-fill absolute inset-y-0 start-0 block rounded-full bg-brand-black"
                         style={{
                           animation: `champ-progress ${SLIDE_INTERVAL_MS}ms linear forwards`,
                           animationPlayState: isPaused ? 'paused' : 'running',

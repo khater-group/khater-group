@@ -7,7 +7,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import DivisionCertifications from '@/components/molecules/DivisionCertifications';
+import { localizePlayCertifications } from '@/constants/divisionsTranslations';
 import { PLAY_CERTIFICATIONS } from '@/constants/playData';
+import { getServerLang } from '@/lib/i18n-server';
 
 function renderPlayCertIcon(iconKey: string) {
   switch (iconKey) {
@@ -28,15 +30,23 @@ function renderPlayCertIcon(iconKey: string) {
   }
 }
 
-export default function PlayCertifications() {
+export default async function PlayCertifications() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+  const items = localizePlayCertifications(PLAY_CERTIFICATIONS, lang);
+
   return (
     <DivisionCertifications
-      ariaLabel="Playground Engineering Certifications"
+      ariaLabel={isAr ? 'اعتمادات هندسة مناطق الألعاب' : 'Playground Engineering Certifications'}
       theme="play"
-      headingLead="Engineered to European"
-      headingAccent="Safety Standards"
-      description="From HIC-calibrated impact attenuating surfaces to non-toxic food-grade polymers, every recreational environment engineered by Khater Play complies with stringent European EN 1176/1177 and ISO safety norms."
-      items={PLAY_CERTIFICATIONS}
+      headingLead={isAr ? 'مصممة وفق معايير' : 'Engineered to European'}
+      headingAccent={isAr ? 'السلامة الأوروبية' : 'Safety Standards'}
+      description={
+        isAr
+          ? 'من الأسطح الممتصة للصدمات المعايرة وفق HIC إلى البوليمرات غير السامة، تلتزم كل بيئة ترفيهية تنفذها خاطر بلاي بمعايير السلامة الأوروبية EN 1176/1177 وشهادات ISO.'
+          : 'From HIC-calibrated impact attenuating surfaces to non-toxic food-grade polymers, every recreational environment engineered by Khater Play complies with stringent European EN 1176/1177 and ISO safety norms.'
+      }
+      items={items}
       renderIcon={renderPlayCertIcon}
     />
   );

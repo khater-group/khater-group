@@ -2,12 +2,18 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, Clock, Mail, MapPin, Navigation, Phone } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CONTACT_OFFICES } from '@/constants/contactData';
+import { CONTACT_OFFICES_AR } from '@/constants/contactTranslations';
 
 export default function ContactLocations() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [activeOfficeId, setActiveOfficeId] = useState('cairo-hq');
 
-  const currentOffice = CONTACT_OFFICES.find((o) => o.id === activeOfficeId) || CONTACT_OFFICES[0];
+  const rawOffice = CONTACT_OFFICES.find((o) => o.id === activeOfficeId) || CONTACT_OFFICES[0];
+  const arOffice = isAr ? CONTACT_OFFICES_AR[rawOffice.id] : undefined;
+  const currentOffice = arOffice ? { ...rawOffice, ...arOffice } : rawOffice;
 
   return (
     <section id="locations" className="relative border-t border-black/10 bg-[#FAFAFA] py-16 text-brand-black sm:py-20 lg:py-24">
@@ -15,26 +21,35 @@ export default function ContactLocations() {
         <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-10 md:flex-row md:items-end">
           <div>
             <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl lg:text-5xl">
-              Engineering Hubs &amp;{' '}
-              <span className="font-medium text-black/50">Offices</span>
+              {isAr ? (
+                <>
+                  المراكز الهندسية <span className="font-medium text-black/50">والمكاتب</span>
+                </>
+              ) : (
+                <>
+                  Engineering Hubs &amp;{' '}
+                  <span className="font-medium text-black/50">Offices</span>
+                </>
+              )}
             </h2>
           </div>
 
           <div className="grid w-full grid-cols-2 rounded-xl border border-black/10 bg-white p-1.5 shadow-sm sm:w-[380px]">
             {CONTACT_OFFICES.map((office) => {
               const isActive = office.id === activeOfficeId;
+              const arTab = isAr ? CONTACT_OFFICES_AR[office.id] : undefined;
               return (
                 <button
                   key={office.id}
                   type="button"
                   onClick={() => setActiveOfficeId(office.id)}
-                  className={`flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
+                  className={`flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider transition rtl:tracking-normal ${
                     isActive
                       ? 'bg-black text-white shadow-sm'
                       : 'text-black/60 hover:text-black'
                   }`}
                 >
-                  {office.city} ({office.country})
+                  {arTab ? `${arTab.city} (${arTab.country})` : `${office.city} (${office.country})`}
                 </button>
               );
             })}
@@ -72,7 +87,7 @@ export default function ContactLocations() {
               <div className="mt-6 flex items-start gap-3 border-t border-black/[0.04] pt-5 text-sm">
                 <MapPin size={18} className="mt-0.5 shrink-0 text-black/50" />
                 <div>
-                  <p className="font-medium text-brand-black">Office Address</p>
+                  <p className="font-medium text-brand-black">{isAr ? 'عنوان المكتب' : 'Office Address'}</p>
                   <p className="mt-0.5 text-xs font-light leading-relaxed text-black/65">
                     {currentOffice.fullAddress}
                   </p>
@@ -82,21 +97,25 @@ export default function ContactLocations() {
               <div className="mt-4 flex items-start gap-3 text-sm">
                 <Phone size={18} className="mt-0.5 shrink-0 text-black/50" />
                 <div>
-                  <p className="font-medium text-brand-black">Telephone &amp; Direct Lines</p>
+                  <p className="font-medium text-brand-black">
+                    {isAr ? 'الهاتف والخطوط المباشرة' : 'Telephone & Direct Lines'}
+                  </p>
                   <a
+                    dir="ltr"
                     href={`tel:${currentOffice.phonePrimary.replace(/\s+/g, '')}`}
-                    className="mt-0.5 block text-xs font-semibold text-brand-black hover:underline"
+                    className="mt-0.5 inline-block text-xs font-semibold text-brand-black hover:underline"
                   >
                     {currentOffice.phonePrimary}
                   </a>
                   {currentOffice.phoneLandlines && (
                     <p className="mt-0.5 font-mono text-[11px] text-black/55">
-                      Landlines: {currentOffice.phoneLandlines.join(' / ')}
+                      {isAr ? 'الخطوط الأرضية:' : 'Landlines:'}{' '}
+                      <span dir="ltr">{currentOffice.phoneLandlines.join(' / ')}</span>
                     </p>
                   )}
                   {currentOffice.fax && (
                     <p className="font-mono text-[11px] text-black/55">
-                      Fax: {currentOffice.fax}
+                      {isAr ? 'فاكس:' : 'Fax:'} <span dir="ltr">{currentOffice.fax}</span>
                     </p>
                   )}
                 </div>
@@ -105,15 +124,19 @@ export default function ContactLocations() {
               <div className="mt-4 flex items-start gap-3 text-sm">
                 <Mail size={18} className="mt-0.5 shrink-0 text-black/50" />
                 <div>
-                  <p className="font-medium text-brand-black">Electronic Mail</p>
+                  <p className="font-medium text-brand-black">
+                    {isAr ? 'البريد الإلكتروني' : 'Electronic Mail'}
+                  </p>
                   <a
+                    dir="ltr"
                     href={`mailto:${currentOffice.email}`}
-                    className="mt-0.5 block font-mono text-xs text-brand-black hover:underline"
+                    className="mt-0.5 inline-block font-mono text-xs text-brand-black hover:underline"
                   >
                     {currentOffice.email}
                   </a>
                   {currentOffice.secondaryEmail && (
                     <a
+                      dir="ltr"
                       href={`mailto:${currentOffice.secondaryEmail}`}
                       className="block font-mono text-[11px] text-black/55 hover:underline"
                     >
@@ -126,7 +149,9 @@ export default function ContactLocations() {
               <div className="mt-4 flex items-start gap-3 text-sm">
                 <Clock size={18} className="mt-0.5 shrink-0 text-black/50" />
                 <div>
-                  <p className="font-medium text-brand-black">Working Hours</p>
+                  <p className="font-medium text-brand-black">
+                    {isAr ? 'ساعات العمل' : 'Working Hours'}
+                  </p>
                   <p className="mt-0.5 text-xs font-light text-black/65">
                     {currentOffice.workingHours}
                   </p>
@@ -140,11 +165,11 @@ export default function ContactLocations() {
                 href={currentOffice.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/85"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/85 rtl:tracking-normal"
               >
                 <Navigation size={14} />
-                <span>Open in Google Maps</span>
-                <ArrowUpRight size={14} />
+                <span>{isAr ? 'فتح في خرائط جوجل' : 'Open in Google Maps'}</span>
+                <ArrowUpRight size={14} className="rtl:-scale-x-100" />
               </a>
             </div>
           </div>
@@ -172,7 +197,7 @@ export default function ContactLocations() {
                 )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
               />
 
-              <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-black/10 bg-white/95 p-4 text-xs shadow-lg backdrop-blur-md sm:right-auto sm:max-w-xs">
+              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-black/10 bg-white/95 p-4 text-xs shadow-lg backdrop-blur-md sm:end-auto sm:max-w-xs">
                 <p className="font-bold text-brand-black">{currentOffice.title}</p>
                 <p className="mt-1 text-[11px] font-light leading-relaxed text-black/65">
                   {currentOffice.address}
@@ -180,15 +205,15 @@ export default function ContactLocations() {
                 <div className="mt-2.5 flex items-center justify-between border-t border-black/[0.06] pt-2 text-[10px]">
                   <span className="flex items-center gap-1 font-semibold text-emerald-600">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Open for Appointments
+                    {isAr ? 'متاح لاستقبال المواعيد' : 'Open for Appointments'}
                   </span>
                   <a
                     href={currentOffice.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-brand-black hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-brand-black hover:underline"
                   >
-                    Navigate &rarr;
+                    {isAr ? 'الانتقال' : 'Navigate'} <span className="rtl:rotate-180 inline-block">&rarr;</span>
                   </a>
                 </div>
               </div>

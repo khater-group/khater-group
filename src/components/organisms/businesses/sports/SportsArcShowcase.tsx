@@ -1,4 +1,5 @@
 import ArcShowcaseAnimator from '@/components/molecules/ArcShowcaseAnimator';
+import { getServerLang } from '@/lib/i18n-server';
 
 const HEADING_LEAD = 'From football pitches to squash courts,';
 const HEADING_ACCENT = 'built to international standards.';
@@ -49,24 +50,40 @@ function CourtIcon({ plan }: { plan: string[] }) {
   );
 }
 
-export default function SportsArcShowcase() {
+export default async function SportsArcShowcase() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+
   return (
     <ArcShowcaseAnimator ariaLabel="Our sports" css={ARC_CSS}>
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Copy */}
           <div data-copy className="lg:col-span-5">
-            <h2 className="text-4xl font-light tracking-tight text-brand-black sm:text-5xl">
-              {HEADING_LEAD} <span className="font-medium text-black/60">{HEADING_ACCENT}</span>
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
+              {isAr ? (
+                <>
+                  من ملاعب كرة القدم إلى ملاعب الإسكواش،{' '}
+                  <span className="font-medium text-black/60">منفذة وفق المعايير الدولية.</span>
+                </>
+              ) : (
+                <>
+                  {HEADING_LEAD} <span className="font-medium text-black/60">{HEADING_ACCENT}</span>
+                </>
+              )}
             </h2>
 
-            <p className="mt-5 text-base font-light leading-relaxed text-black/70">{TEXT}</p>
+            <p className="mt-5 text-base font-light leading-relaxed text-black/70">
+              {isAr
+                ? 'تقدم خاطر سبورتس ملاعب كرة القدم والهوكي ومضامير ألعاب القوى وملاعب التنس والبادل والبادبول والبيكل بول والإسكواش والملاعب متعددة الأغراض والصالات المغطاة والمسابح، بأنظمة الأرضيات والتجهيزات التي تتطلبها كل رياضة.'
+                : TEXT}
+            </p>
 
             <a
               href={BUTTON.href}
-              className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#141414] py-2 pl-6 pr-2 text-[15px] font-medium text-white shadow-md transition duration-300 hover:bg-sports-light hover:shadow-lg"
+              className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#141414] py-2 ps-6 pe-2 text-[15px] font-medium text-white shadow-md transition duration-300 hover:bg-sports-light hover:shadow-lg"
             >
-              {BUTTON.label}
+              {isAr ? 'استكشف رياضاتنا' : BUTTON.label}
               <span className="grid h-9 w-9 place-items-center rounded-full bg-sports-light text-white transition duration-300 group-hover:bg-white group-hover:text-sports-light">
                 <svg
                   width="14"
@@ -74,7 +91,7 @@ export default function SportsArcShowcase() {
                   viewBox="0 0 14 14"
                   fill="none"
                   aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                 >
                   <path
                     d="M2 7h10m0 0L8 3m4 4L8 11"
