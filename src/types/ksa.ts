@@ -24,15 +24,28 @@ export interface KsaAthleteItem {
   offsetY: number;
 }
 
+export interface KsaProjectDiscipline {
+  en: string;
+  ar: string;
+}
+
 export interface KsaProjectItem {
   id: string;
   name: string;
-  logo: AssetSource;
-  cover: AssetSource;
+  nameAr?: string;
+  logo?: AssetSource;
+  cover?: AssetSource;
   gallery: AssetSource[];
   location?: string;
+  locationAr?: string;
   category?: string;
+  categoryAr?: string;
   description?: string;
+  descriptionAr?: string;
+  status?: 'completed' | 'contracted';
+  statusLabel?: string;
+  statusLabelAr?: string;
+  disciplines?: KsaProjectDiscipline[];
 }
 
 export interface KsaPartnerItem {

@@ -24,11 +24,15 @@ import project3G2 from '@/assets/ksa/projects/project-3/2.jpg';
 import project3G3 from '@/assets/ksa/projects/project-3/3.jpg';
 import project3G4 from '@/assets/ksa/projects/project-3/4.jpg';
 
+import project4Logo from '@/assets/ksa/projects/project-4/tmg.webp';
+
 import partnerFlagLogo from '@/assets/ksa/partners/flag.webp';
 import partnerEmblemLogo from '@/assets/ksa/partners/emblem.webp';
 import partnerAmaalaLogo from '@/assets/ksa/partners/amaala.webp';
 import partnerRedSeaLogo from '@/assets/ksa/partners/red-sea-global.webp';
 import partnerRedconLogo from '@/assets/ksa/partners/redcon.webp';
+import tmgLogo from '@/assets/ksa/partners/tmg.webp';
+
 
 import type {
   KsaAthleteItem,
@@ -147,6 +151,30 @@ export const KSA_PROJECTS: KsaProjectItem[] = [
     location: 'NEOM',
     category: 'Athletics Venue',
   },
+  {
+    id: 'tmg-ksa',
+    name: 'TMG',
+    nameAr: 'TMG',
+    logo: project4Logo,
+    cover: 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1400&q=80',
+    gallery: [],
+    location: 'Saudi Arabia',
+    locationAr: 'المملكة العربية السعودية',
+    category: 'Strategic Partnership',
+    categoryAr: 'شراكة استراتيجية',
+    status: 'contracted',
+    statusLabel: 'In Progress · Contracted',
+    statusLabelAr: 'قيد الإنشاء · مرحلة التعاقد',
+    disciplines: [
+      { en: 'Padel', ar: 'بادل' },
+      { en: 'Pickleball', ar: 'بيكل بول' },
+      { en: 'Racket Courts', ar: 'ملاعب المضرب' },
+    ],
+    description:
+      'New strategic partnership currently in the contracting and construction phase across Saudi Arabia, delivering Padel, Pickleball, and Racket Courts.',
+    descriptionAr:
+      'شراكة استراتيجية جديدة حالياً في مرحلة التعاقد والإنشاء بالمملكة العربية السعودية، لتنفيذ ملاعب البادل والبيكل بول وملاعب المضرب.',
+  },
 ];
 
 export const KSA_PARTNERS: KsaPartnerItem[] = [
@@ -155,6 +183,7 @@ export const KSA_PARTNERS: KsaPartnerItem[] = [
   { id: 'amaala', label: 'Amaala', src: partnerAmaalaLogo, size: 'h-10 lg:h-12' },
   { id: 'red-sea', label: 'Red Sea Global', src: partnerRedSeaLogo, size: 'h-9 lg:h-11' },
   { id: 'redcon', label: 'Redcon Construction', src: partnerRedconLogo, size: 'h-8 lg:h-10' },
+  { id: 'tmg', label: 'TMG', src: tmgLogo, size: 'h-8 lg:h-10' },
 ];
 
 export const KSA_NAV_LINKS: KsaNavLinkItem[] = [

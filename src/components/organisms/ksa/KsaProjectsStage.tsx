@@ -38,7 +38,7 @@ function Lightbox({
   setIndex: (i: number) => void;
   onClose: () => void;
 }) {
-  const images = [project.cover, ...project.gallery];
+  const images = [...(project.cover ? [project.cover] : []), ...project.gallery];
   const total = images.length;
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -129,11 +129,13 @@ function Lightbox({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex min-w-0 items-center gap-4">
-            <img
-              src={resolveAssetSrc(project.logo)}
-              alt={`${project.name} logo`}
-              className="h-7 w-auto max-w-[110px] object-contain brightness-0 invert sm:h-8 sm:max-w-[120px]"
-            />
+            {project.logo && (
+              <img
+                src={resolveAssetSrc(project.logo)}
+                alt={`${project.name} logo`}
+                className="h-7 w-auto max-w-[110px] object-contain brightness-0 invert sm:h-8 sm:max-w-[120px]"
+              />
+            )}
             <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-white/60">
               {project.name}
             </span>
@@ -240,6 +242,7 @@ function Lightbox({
 
 export default function KsaProjectsStage() {
   const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const t = getTranslations(lang);
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState<{ project: number; index: number } | null>(null);
@@ -277,23 +280,54 @@ export default function KsaProjectsStage() {
           const on = i === active;
           const thumbs = p.gallery.slice(0, 4);
           const extra = p.gallery.length - thumbs.length;
+          const isContracted = p.status === 'contracted';
+          const showGalleryBtn = !isContracted && Boolean(p.cover || p.gallery.length > 0);
+          const displayName = (isAr && p.nameAr) || p.name;
+          const displayCategory = (isAr && p.categoryAr) || p.category;
+          const displayLocation = (isAr && p.locationAr) || p.location;
+          const displayDesc = (isAr && p.descriptionAr) || p.description;
+          const displayStatus =
+            (isAr && p.statusLabelAr) ||
+            p.statusLabel ||
+            (isAr ? 'مرحلة العقود والتنفيذ' : 'Contracted · Under Construction');
 
           return (
             <article
               key={p.id}
-              aria-label={p.name}
+              aria-label={displayName}
               className="ksa-proj-panel group relative min-h-[60px] basis-0 overflow-hidden bg-neutral-900 transition-[flex-grow] duration-[900ms] ease-[cubic-bezier(.77,0,.18,1)] lg:min-h-0 lg:min-w-[88px]"
               style={{ flexGrow: on ? activeGrow : 1 }}
             >
-              <img
-                src={resolveAssetSrc(p.cover)}
-                alt={[p.name, p.category, p.location].filter(Boolean).join(' — ')}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                className={`ksa-proj-img absolute inset-0 h-full w-full object-cover transition-transform ease-out ${
-                  on ? 'scale-[1.07] duration-[14000ms]' : 'scale-100 duration-700'
-                }`}
-              />
+              {p.cover ? (
+                <img
+                  src={resolveAssetSrc(p.cover)}
+                  alt={[displayName, displayCategory, displayLocation].filter(Boolean).join(' — ')}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className={`ksa-proj-img absolute inset-0 h-full w-full object-cover transition-transform ease-out ${
+                    on ? 'scale-[1.07] duration-[14000ms]' : 'scale-100 duration-700'
+                  }`}
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#0d0d0f]"
+                >
+                  <div className="absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] [background-size:32px_32px]" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(222,31,38,0.18),transparent_60%)]" />
+                  <svg
+                    viewBox="0 0 400 240"
+                    className="absolute inset-0 h-full w-full stroke-white/[0.08] p-8"
+                    fill="none"
+                    strokeWidth="1.2"
+                  >
+                    <rect x="30" y="30" width="340" height="180" rx="4" />
+                    <line x1="200" y1="30" x2="200" y2="210" />
+                    <rect x="75" y="55" width="250" height="130" />
+                    <line x1="75" y1="120" x2="325" y2="120" />
+                  </svg>
+                </div>
+              )}
               <div
                 aria-hidden="true"
                 className={`absolute inset-0 bg-black transition-opacity duration-700 ${
@@ -309,7 +343,7 @@ export default function KsaProjectsStage() {
                 <button
                   type="button"
                   onClick={() => setActive(i)}
-                  aria-label={`Show ${p.name}`}
+                  aria-label={`Show ${displayName}`}
                   className="absolute inset-0 z-20 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sports-light"
                 />
               )}
@@ -319,91 +353,125 @@ export default function KsaProjectsStage() {
                   <span className="text-xs font-medium tracking-[0.2em] text-white/60 tabular-nums">
                     {pad(i + 1)}
                   </span>
-                  <span className="truncate text-sm font-light uppercase tracking-[0.3em] text-white/85 lg:rotate-180 lg:[writing-mode:vertical-rl]">
-                    {p.name}
+                  <span className="truncate text-sm font-light uppercase tracking-[0.3em] text-white/85 rtl:tracking-normal lg:rotate-180 lg:[writing-mode:vertical-rl]">
+                    {displayName}
                   </span>
-                  <img
-                    src={resolveAssetSrc(p.logo)}
-                    alt={`${p.name} logo`}
-                    className="h-6 w-auto max-w-[64px] object-contain opacity-80 brightness-0 invert lg:h-7"
-                  />
+                  {p.logo ? (
+                    <img
+                      src={resolveAssetSrc(p.logo)}
+                      alt={`${displayName} logo`}
+                      className="h-6 w-auto max-w-[64px] object-contain opacity-80 brightness-0 invert lg:h-7"
+                    />
+                  ) : (
+                    <span className="rounded border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-bold tracking-widest text-white/85">
+                      TMG
+                    </span>
+                  )}
                 </div>
               )}
 
               {on && (
                 <div className="ksa-proj-in absolute inset-0 z-10 flex flex-col justify-between p-5 text-white sm:p-7 lg:min-w-[560px] lg:p-10">
                   <div className="flex items-start justify-between gap-6">
-                    <img
-                      src={resolveAssetSrc(p.logo)}
-                      alt={`${p.name} logo`}
-                      className="h-9 w-auto max-w-[160px] object-contain brightness-0 invert sm:h-12 sm:max-w-[220px] lg:h-14"
-                    />
+                    {p.logo ? (
+                      <img
+                        src={resolveAssetSrc(p.logo)}
+                        alt={`${displayName} logo`}
+                        className="h-9 w-auto max-w-[160px] object-contain brightness-0 invert sm:h-12 sm:max-w-[220px] lg:h-14"
+                      />
+                    ) : (
+                      <span className="text-lg font-bold tracking-[0.18em] text-white sm:text-xl">
+                        {displayName}
+                      </span>
+                    )}
+
                     <span className="text-xs font-medium tracking-[0.2em] text-white/70 tabular-nums">
                       {pad(i + 1)} / {pad(total)}
                     </span>
                   </div>
 
                   <div>
-                    {(p.category || p.location) && (
-                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sports-light">
-                        {[p.category, p.location].filter(Boolean).join('  ·  ')}
+                    {isContracted && (
+                      <div className="mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/90 rtl:tracking-normal">
+                        <span className="h-4 w-[2px] shrink-0 bg-sports-light" aria-hidden="true" />
+                        <span>{displayStatus}</span>
+                      </div>
+                    )}
+                    {(displayCategory || displayLocation) && (
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sports-light rtl:tracking-normal">
+                        {[displayCategory, displayLocation].filter(Boolean).join('  ·  ')}
                       </p>
                     )}
-                    <h3 className="mt-2 text-3xl font-light leading-[1.05] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-                      {p.name}
+                    <h3 className="mt-2 text-3xl font-light leading-[1.05] tracking-[-0.03em] rtl:tracking-normal sm:text-4xl lg:text-5xl">
+                      {displayName}
                     </h3>
-                    {p.description && (
+                    {displayDesc && (
                       <p className="mt-3 max-w-md text-sm font-light leading-relaxed text-white/75 md:text-base">
-                        {p.description}
+                        {displayDesc}
                       </p>
                     )}
 
-                    <div className="mt-5 flex flex-wrap items-center gap-4 sm:mt-6">
-                      <button
-                        type="button"
-                        onClick={() => setLightbox({ project: i, index: 0 })}
-                        className="group/btn inline-flex items-center gap-3 rounded-full border border-white/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-sports-light rtl:tracking-normal"
-                      >
-                        {t.ksaHome.projectsGalleryCta}
-                        <span
-                          aria-hidden="true"
-                          className="inline-block transition-transform duration-300 group-hover/btn:translate-x-1 rtl:rotate-180 rtl:group-hover/btn:-translate-x-1"
-                        >
-                          &rarr;
-                        </span>
-                      </button>
+                    {p.disciplines && p.disciplines.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        {p.disciplines.map((d) => (
+                          <span
+                            key={d.en}
+                            className="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-xs font-medium text-white backdrop-blur-sm"
+                          >
+                            {isAr ? d.ar : d.en}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
-                      {thumbs.length > 0 && (
-                        <div className="hidden items-center gap-2 sm:flex">
-                          {thumbs.map((t, ti) => (
-                            <button
-                              key={ti}
-                              type="button"
-                              onClick={() => setLightbox({ project: i, index: ti + 1 })}
-                              aria-label={`Open image ${ti + 2} of ${p.name}`}
-                              className="relative h-11 w-14 overflow-hidden opacity-70 outline-none ring-1 ring-white/20 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-sports-light"
-                            >
-                              <img
-                                src={resolveAssetSrc(t)}
-                                alt={`${p.name}${p.category ? ` ${p.category}` : ''} photo ${ti + 2}`}
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            </button>
-                          ))}
-                          {extra > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => setLightbox({ project: i, index: thumbs.length + 1 })}
-                              aria-label={`${extra} more images`}
-                              className="flex h-11 w-11 items-center justify-center text-xs font-medium tracking-wider text-white/70 tabular-nums outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-sports-light"
-                            >
-                              +{extra}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    {showGalleryBtn && (
+                      <div className="mt-5 flex flex-wrap items-center gap-4 sm:mt-6">
+                        <button
+                          type="button"
+                          onClick={() => setLightbox({ project: i, index: 0 })}
+                          className="group/btn inline-flex items-center gap-3 rounded-full border border-white/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-sports-light rtl:tracking-normal"
+                        >
+                          {t.ksaHome.projectsGalleryCta}
+                          <span
+                            aria-hidden="true"
+                            className="inline-block transition-transform duration-300 group-hover/btn:translate-x-1 rtl:rotate-180 rtl:group-hover/btn:-translate-x-1"
+                          >
+                            &rarr;
+                          </span>
+                        </button>
+
+                        {thumbs.length > 0 && (
+                          <div className="hidden items-center gap-2 sm:flex">
+                            {thumbs.map((t, ti) => (
+                              <button
+                                key={ti}
+                                type="button"
+                                onClick={() => setLightbox({ project: i, index: ti + 1 })}
+                                aria-label={`Open image ${ti + 2} of ${displayName}`}
+                                className="relative h-11 w-14 overflow-hidden opacity-70 outline-none ring-1 ring-white/20 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-sports-light"
+                              >
+                                <img
+                                  src={resolveAssetSrc(t)}
+                                  alt={`${displayName}${displayCategory ? ` ${displayCategory}` : ''} photo ${ti + 2}`}
+                                  className="h-full w-full object-cover"
+                                  loading="lazy"
+                                />
+                              </button>
+                            ))}
+                            {extra > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ project: i, index: thumbs.length + 1 })}
+                                aria-label={`${extra} more images`}
+                                className="flex h-11 w-11 items-center justify-center text-xs font-medium tracking-wider text-white/70 tabular-nums outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-sports-light"
+                              >
+                                +{extra}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -1,7 +1,11 @@
-import Link from 'next/link';
 import { getTranslations } from '@/constants/translations';
 import { getServerLang } from '@/lib/i18n-server';
 import NetworkHeroClient from './NetworkHeroClient';
+
+const CATALOG_PATHS = {
+  en: '/catalogs/khater-catalog-en.pdf',
+  ar: '/catalogs/khater-catalog-ar.pdf',
+} as const;
 
 export default async function AboutSection() {
   const lang = await getServerLang();
@@ -39,8 +43,10 @@ export default async function AboutSection() {
             <p>{t.egHome.aboutP2}</p>
           </div>
 
-          <Link
-            href="/about"
+          <a
+            href={CATALOG_PATHS[lang]}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group mt-9 inline-flex items-center gap-5 border-b border-white/70 pb-3 text-sm font-semibold uppercase tracking-[0.14em] transition-colors hover:text-white/65 rtl:tracking-normal"
           >
             {t.egHome.aboutCta}
@@ -50,7 +56,7 @@ export default async function AboutSection() {
             >
               →
             </span>
-          </Link>
+          </a>
         </div>
 
         {/* Network hero interactive diagram */}

@@ -14,17 +14,16 @@ const IDLE = 50;
 const HOVER: Record<GatewaySide, number> = { ksa: 57, eg: 43 };
 const SLIDE_INTERVAL_MS = 5500;
 const SLIDE_COUNT = 3;
+const MAX_WAIT_MS = 1500;
 
-const KSA_CLIP =
-  'polygon(0 0, calc((var(--split) + var(--skew)) * 1%) 0, calc((var(--split) - var(--skew)) * 1%) 100%, 0 100%)';
-const EG_CLIP =
-  'polygon(calc((var(--split) + var(--skew)) * 1%) 0, 100% 0, 100% 100%, calc((var(--split) - var(--skew)) * 1%) 100%)';
+const ksaPolygon = (split: number, skew: number) =>
+  `polygon(0 0, ${split + skew}% 0, ${split - skew}% 100%, 0 100%)`;
+const egPolygon = (split: number, skew: number) =>
+  `polygon(${split + skew}% 0, 100% 0, 100% 100%, ${split - skew}% 100%)`;
 
 const rootStyle = {
-  '--split': IDLE,
-  '--skew': SKEW,
-  '--ksa-clip': KSA_CLIP,
-  '--eg-clip': EG_CLIP,
+  '--ksa-clip': ksaPolygon(IDLE, SKEW),
+  '--eg-clip': egPolygon(IDLE, SKEW),
 } as CSSProperties;
 
 export default function RegionSplitGateway() {
@@ -44,8 +43,8 @@ export default function RegionSplitGateway() {
     const root = rootRef.current;
     if (!root) return;
     const { split, skew } = state.current;
-    root.style.setProperty('--split', String(split));
-    root.style.setProperty('--skew', String(skew));
+    root.style.setProperty('--ksa-clip', ksaPolygon(split, skew));
+    root.style.setProperty('--eg-clip', egPolygon(split, skew));
     const line = lineRef.current;
     if (line) {
       line.setAttribute('x1', String(split + skew));
@@ -76,11 +75,15 @@ export default function RegionSplitGateway() {
       return undefined;
     }
 
+    let cancelled = false;
+    let started = false;
+    let introTl: gsap.core.Timeline | null = null;
+
     const ctx = gsap.context(() => {
       state.current.skew = 0;
       apply();
 
-      const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      introTl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
       introTl
         .to(state.current, { skew: SKEW, duration: 1.3, ease: 'power3.inOut', onUpdate: apply })
         .fromTo(
@@ -108,7 +111,6 @@ export default function RegionSplitGateway() {
           0.65
         );
 
-      // Synchronized calm breathing zoom-in / zoom-out across both panels
       gsap.fromTo(
         '[data-bg-zoom]',
         { scale: 1, transformOrigin: '50% 50%' },
@@ -123,11 +125,28 @@ export default function RegionSplitGateway() {
       );
     }, root);
 
-    return () => ctx.revert();
+    const start = () => {
+      if (cancelled || started) return;
+      started = true;
+      root.style.opacity = '1';
+      introTl?.play();
+    };
+
+    // Start when the visible images are decoded, or after MAX_WAIT_MS on slow networks
+    const fallback = window.setTimeout(start, MAX_WAIT_MS);
+    const critical = Array.from(root.querySelectorAll<HTMLImageElement>('img[data-critical]'));
+    Promise.allSettled(critical.map((img) => img.decode())).then(start);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
+      root.style.opacity = '';
+      ctx.revert();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Synchronized 3-slide crossfade at the exact same moment on both panels (paused in hidden tabs)
+  // Synchronized 3-slide crossfade on both panels (paused in hidden tabs)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return undefined;
@@ -170,7 +189,7 @@ export default function RegionSplitGateway() {
     };
   }, []);
 
-  const enter = (s: Side) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
+  const enter = (s: GatewaySide) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
     setSide(s);
     if (e.pointerType === 'mouse') goTo(HOVER[s]);
   };
@@ -193,7 +212,7 @@ export default function RegionSplitGateway() {
       aria-label="Khater Regional Selection — Saudi Arabia and Egypt"
       onPointerLeave={leave}
       style={rootStyle}
-      className="relative isolate grid w-full grid-cols-1 overflow-hidden bg-brand-black text-brand-white lg:block lg:h-svh lg:min-h-[640px]"
+      className="relative isolate grid w-full grid-cols-1 overflow-hidden bg-brand-black text-brand-white transition-opacity duration-500 motion-safe:opacity-0 lg:block lg:h-svh lg:min-h-[640px]"
     >
       {/* Floating EN / AR switcher pill */}
       <div
@@ -222,6 +241,7 @@ export default function RegionSplitGateway() {
           العربية
         </button>
       </div>
+
       {GATEWAY_REGIONS.map((region) => (
         <GatewayPanel
           key={region.id}
