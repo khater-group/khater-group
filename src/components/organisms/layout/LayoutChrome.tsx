@@ -14,9 +14,10 @@ interface LayoutChromeProps {
 export default function LayoutChrome({ navbar, footer, children }: LayoutChromeProps) {
   const pathname = usePathname() || '/';
   const isGateway = pathname === '/';
+  const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   const isKsa = pathname === '/ksa' || pathname.startsWith('/ksa/');
 
-  if (isGateway) {
+  if (isGateway || isDashboard) {
     return (
       <>
         <ScrollToTop />

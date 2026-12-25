@@ -13,8 +13,10 @@ import DivisionProjectsSection, {
 import ProjectsFloatingNav from '@/components/organisms/projects/ProjectsFloatingNav';
 import ProjectsMetricsBar from '@/components/organisms/projects/ProjectsMetricsBar';
 import { ProjectsModalProvider } from '@/components/organisms/projects/ProjectsModalProvider';
-import { ALL_PROJECTS } from '@/constants/projectsData';
+import { getPublicProjects } from '@/lib/projects-db';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Projects Portfolio',
@@ -73,7 +75,9 @@ const DIVISIONS: DivisionDisplayConfig[] = [
   },
 ];
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const allProjects = await getPublicProjects();
+
   return (
     <ProjectsModalProvider>
       <JsonLd
@@ -100,7 +104,7 @@ export default function ProjectsPage() {
           <DivisionProjectsSection
             key={division.id}
             division={division}
-            projects={ALL_PROJECTS.filter((p) => p.divisionId === division.id)}
+            projects={allProjects.filter((p) => p.divisionId === division.id)}
             bgLight={idx % 2 === 1}
           />
         ))}
