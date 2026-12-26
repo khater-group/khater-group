@@ -65,7 +65,7 @@ export default function PageBanner({
         className={`absolute inset-0 -z-10 ${
           center
             ? 'bg-black/55'
-            : 'bg-[linear-gradient(90deg,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.55)_50%,rgba(0,0,0,0.2)_100%)]'
+            : 'bg-[linear-gradient(90deg,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.55)_50%,rgba(0,0,0,0.2)_100%)] rtl:bg-[linear-gradient(270deg,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.55)_50%,rgba(0,0,0,0.2)_100%)]'
         }`}
         aria-hidden="true"
       />
@@ -77,10 +77,10 @@ export default function PageBanner({
       {/* Content */}
       <Container
         className={`flex flex-col justify-end pb-12 pt-32 md:pb-16 md:pt-40 ${
-          center ? 'items-center text-center' : 'items-start text-left'
+          center ? 'items-center text-center' : 'items-start text-start'
         }`}
       >
-        <h1 {...anim(150, 'max-w-5xl text-3xl font-bold uppercase')}>
+        <h1 {...anim(150, 'max-w-5xl text-3xl font-bold uppercase rtl:normal-case')}>
           {title}
         </h1>
 
@@ -96,7 +96,7 @@ export default function PageBanner({
       </Container>
 
       <span
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-brand-white/40 via-brand-white/10 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-brand-white/40 via-brand-white/10 to-transparent rtl:bg-gradient-to-l"
         aria-hidden="true"
       />
     </header>

@@ -4,7 +4,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Globe2, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CULTURE_PILLARS } from '@/constants/careersData';
+import { CULTURE_PILLARS_AR } from '@/constants/careersTranslations';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,6 +47,8 @@ const GRID_BG = {
 };
 
 export default function CareerCulture() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const rootRef = useRef<HTMLElement | null>(null);
   const [active, setActive] = useState<number | null>(null);
 
@@ -115,20 +119,29 @@ export default function CareerCulture() {
         >
           <div className="lg:max-w-2xl">
             <h2 className="text-3xl font-normal tracking-tight text-black sm:text-4xl">
-              We Create an Attractive Environment{' '}
-              <span className="font-medium text-[#5B5B5B]">for People to Grow</span>
+              {isAr ? (
+                <>
+                  نبتكر بيئة عمل جاذبة <span className="font-medium text-[#5B5B5B]">لنمو الكفاءات</span>
+                </>
+              ) : (
+                <>
+                  We Create an Attractive Environment{' '}
+                  <span className="font-medium text-[#5B5B5B]">for People to Grow</span>
+                </>
+              )}
             </h2>
           </div>
 
           <p className="text-sm font-light leading-relaxed text-[#5B5B5B] lg:max-w-md">
-            Khater Group is a place that brings out your best every day because it empowers you to build what endures.
-            From the Olympic stadiums of Egypt’s New Capital to cutting-edge urban spaces across the MENA region, your
-            skills contribute directly to monumental infrastructure.
+            {isAr
+              ? 'مجموعة خاطر بيئة تُخرج أفضل ما لديك كل يوم لأنها تمكنك من بناء منشآت تدوم؛ من الاستادات الأولمبية في العاصمة الجديدة إلى المشاريع الحضرية في الشرق الأوسط.'
+              : 'Khater Group is a place that brings out your best every day because it empowers you to build what endures. From the Olympic stadiums of Egypt’s New Capital to cutting-edge urban spaces across the MENA region, your skills contribute directly to monumental infrastructure.'}
           </p>
         </div>
 
         <div
           data-stage
+          dir="ltr"
           className="relative mt-8 grid grid-cols-1 gap-4 border border-[#B3B3B3] bg-white p-4 sm:p-6 lg:grid-cols-[1fr_320px_1fr] lg:grid-rows-[190px_190px] lg:gap-0 lg:p-0"
           style={GRID_BG}
         >
@@ -216,17 +229,19 @@ export default function CareerCulture() {
             const Icon = PILLAR_ICONS[pillar.number] || Trophy;
             const right = NODES[i]?.side === 'right';
             const on = active === i;
+            const arPillar = isAr ? CULTURE_PILLARS_AR[pillar.number] : undefined;
 
             return (
               <article
                 key={pillar.number}
                 data-pillar
+                dir={isAr ? 'rtl' : 'ltr'}
                 tabIndex={0}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className={`group relative flex flex-col justify-center border-l-2 bg-white/90 p-5 outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-black lg:h-[190px] lg:overflow-hidden lg:border-l-0 lg:bg-transparent lg:py-0 ${
+                className={`group relative flex flex-col justify-center border-s-2 bg-white/90 p-5 outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-black lg:h-[190px] lg:overflow-hidden lg:border-s-0 lg:bg-transparent lg:py-0 ${
                   on ? 'border-black' : 'border-[#B3B3B3]'
                 } ${PLACE[i] ?? ''} ${right ? 'lg:pl-6 lg:pr-8' : 'lg:items-end lg:pl-8 lg:pr-6 lg:text-right'}`}
               >
@@ -241,20 +256,20 @@ export default function CareerCulture() {
                     <Icon className="h-4 w-4" />
                   </span>
                   <span
-                    className={`font-mono text-xs font-semibold uppercase tracking-wider transition-colors duration-300 ${
+                    className={`font-mono text-xs font-semibold uppercase tracking-wider transition-colors duration-300 rtl:tracking-normal ${
                       on ? 'text-black' : 'text-[#5B5B5B]'
                     }`}
                   >
-                    Pillar {pillar.number}
+                    {isAr ? `ركيزة ${pillar.number}` : `Pillar ${pillar.number}`}
                   </span>
                 </div>
 
                 <h3 className="mt-3 text-lg font-medium leading-snug tracking-tight text-black sm:text-xl">
-                  {pillar.title}
+                  {arPillar?.title ?? pillar.title}
                 </h3>
 
                 <p className="mt-1.5 line-clamp-3 text-sm font-light leading-relaxed text-[#5B5B5B]">
-                  {pillar.description}
+                  {arPillar?.description ?? pillar.description}
                 </p>
 
                 <span
@@ -267,7 +282,7 @@ export default function CareerCulture() {
                       on ? 'bg-black' : 'bg-[#B3B3B3]'
                     }`}
                   />
-                  {pillar.highlight}
+                  {arPillar?.highlight ?? pillar.highlight}
                 </span>
               </article>
             );

@@ -1,6 +1,8 @@
 import { Cpu, ShieldCheck, Sun, Timer, Tv, Waves } from 'lucide-react';
 import DivisionCertifications from '@/components/molecules/DivisionCertifications';
+import { localizeTechCertifications } from '@/constants/divisionsTranslations';
 import { TECH_CERTIFICATIONS } from '@/constants/techData';
+import { getServerLang } from '@/lib/i18n-server';
 
 function renderTechCertIcon(key: string) {
   switch (key) {
@@ -21,15 +23,22 @@ function renderTechCertIcon(key: string) {
   }
 }
 
-export default function TechCertifications() {
+export default async function TechCertifications() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+
   return (
     <DivisionCertifications
-      ariaLabel="Sports Electronics & Lighting Certifications"
+      ariaLabel={isAr ? 'اعتمادات الإلكترونيات الرياضية والإنارة' : 'Sports Electronics & Lighting Certifications'}
       theme="tech"
-      headingLead="Accredited to International"
-      headingAccent="Technology Standards"
-      description="From FIBA-approved arena video cubes and millisecond touchpad timing to EN 12193 broadcast lighting, Khater Tech integrates certified hardware engineered for premier competition venues."
-      items={TECH_CERTIFICATIONS}
+      headingLead={isAr ? 'معتمدون وفق المعايير' : 'Accredited to International'}
+      headingAccent={isAr ? 'التقنية الدولية' : 'Technology Standards'}
+      description={
+        isAr
+          ? 'من مكعبات الفيديو المعتمدة من FIBA وأنظمة التوقيت بالمللي ثانية إلى إنارة البث الرياضي EN 12193، تدمج خاطر تك تجهيزات معتمدة لصالات البطولات الكبرى.'
+          : 'From FIBA-approved arena video cubes and millisecond touchpad timing to EN 12193 broadcast lighting, Khater Tech integrates certified hardware engineered for premier competition venues.'
+      }
+      items={localizeTechCertifications(TECH_CERTIFICATIONS, lang)}
       renderIcon={renderTechCertIcon}
     />
   );

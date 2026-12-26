@@ -10,6 +10,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, MapPin, X } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { PortfolioProject } from '@/types/projects';
 
 interface ProjectsModalContextValue {
@@ -72,6 +73,9 @@ function ProjectDetailModal({
   project: PortfolioProject | null;
   onClose: () => void;
 }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
+
   useEffect(() => {
     if (!project) return undefined;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -102,7 +106,7 @@ function ProjectDetailModal({
           type="button"
           onClick={onClose}
           aria-label="Close project modal"
-          className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-white/90 text-black shadow-sm transition hover:bg-black hover:text-white"
+          className="absolute end-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-white/90 text-black shadow-sm transition hover:bg-black hover:text-white"
         >
           <X size={18} />
         </button>
@@ -115,7 +119,7 @@ function ProjectDetailModal({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-          <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
+          <div className="absolute start-4 top-4 flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-black shadow-sm backdrop-blur-md">
               {project.divisionName}
             </span>
@@ -147,7 +151,7 @@ function ProjectDetailModal({
             </div>
             {project.client && (
               <span className="rounded-full border border-[#B3B3B3] bg-[#FAFAFA] px-3.5 py-1 text-xs font-medium text-black/75">
-                Client: {project.client}
+                {isAr ? 'العميل:' : 'Client:'} {project.client}
               </span>
             )}
           </div>
@@ -158,8 +162,8 @@ function ProjectDetailModal({
 
           {project.details && project.details.length > 0 && (
             <div className="mt-6 rounded-2xl border border-black/10 bg-[#FAFAFA] p-5 sm:p-6">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
-                Delivered Engineering Scope
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                {isAr ? 'نطاق الأعمال الهندسية المنفذة' : 'Delivered Engineering Scope'}
               </h4>
               <ul className="mt-3.5 space-y-2.5">
                 {project.details.map((detail, idx) => (
@@ -189,18 +193,18 @@ function ProjectDetailModal({
             <Link
               href="/contact"
               onClick={onClose}
-              className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800 rtl:tracking-normal"
             >
-              Inquire About Similar Project
-              <ArrowUpRight size={14} />
+              {isAr ? 'استفسر عن مشروع مماثل' : 'Inquire About Similar Project'}
+              <ArrowUpRight size={14} className="rtl:-scale-x-100" />
             </Link>
 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#B3B3B3] bg-white px-5 py-2 text-xs font-semibold uppercase tracking-wider text-black transition hover:border-black hover:bg-black hover:text-white"
+              className="rounded-full border border-[#B3B3B3] bg-white px-5 py-2 text-xs font-semibold uppercase tracking-wider text-black transition hover:border-black hover:bg-black hover:text-white rtl:tracking-normal"
             >
-              Close Details
+              {isAr ? 'إغلاق التفاصيل' : 'Close Details'}
             </button>
           </div>
         </div>

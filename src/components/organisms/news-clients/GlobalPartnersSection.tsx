@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { GLOBAL_PARTNERS, PARTNER_CATEGORIES } from '@/constants/newsClientsData';
 import { resolveAssetSrc } from '@/lib/assets';
 
@@ -30,11 +31,103 @@ const getDivisionLogo = (division: string) => {
   return sportsLogo;
 };
 
-function DivisionPill({ division, dark = false }: { division: string; dark?: boolean }) {
+const AR_CAT_LABELS: Record<string, string> = {
+  All: 'الكل',
+  'Flooring & Tracks': 'الأرضيات والمضامير',
+  'Squash & Climbing': 'الإسكواش والتسلق',
+  'Electronics & Timing': 'الإلكترونيات والتوقيت',
+  'Aquatics & Pools': 'المسابح الأولمبية',
+};
+
+const AR_COUNTRIES: Record<string, string> = {
+  Switzerland: 'سويسرا',
+  'United States': 'الولايات المتحدة',
+  Poland: 'بولندا',
+  'United Kingdom': 'المملكة المتحدة',
+  France: 'فرنسا',
+  Austria: 'النمسا',
+  Sweden: 'السويد',
+  Spain: 'إسبانيا',
+};
+
+const AR_PARTNER_COPY: Record<string, { specialty: string; description: string }> = {
+  Conica: {
+    specialty: 'أرضيات مطاطية معتمدة من الاتحاد الدولي لألعاب القوى',
+    description:
+      'أنظمة بولي يوريثان ومطاط سويسرية الصنع لمضامير ألعاب القوى والملاعب متعددة الأغراض وفق أعلى معايير الاتحادات الرياضية الدولية.',
+  },
+  Prestige: {
+    specialty: 'أنظمة ملاعب مبطنة بالمطاط الهندسي',
+    description:
+      'أنظمة أرضيات رياضية أمريكية مبطنة بالمطاط لحماية مفاصل اللاعبين، امتصاص الصدمات، وضمان ارتداد متجانس للكرة في المنافسات.',
+  },
+  'Star Gum': {
+    specialty: 'أرضيات مطاطية رياضية متخصصة',
+    description:
+      'مصنّع أوروبي لأنظمة الأرضيات المطاطية الرياضية المستخدمة في الملاعب متعددة الأغراض ومناطق الترفيه.',
+  },
+  McWil: {
+    specialty: 'ملاعب إسكواش وجدران زجاجية معتمدة من WSF',
+    description:
+      'شركة معتمدة من الاتحاد الدولي للإسكواش لتوريد ألواح الجدران مسبقة الصنع والزجاج المقوى للبطولات.',
+  },
+  Gezolan: {
+    specialty: 'حبيبات وأسطح مطاطية EPDM عالية الجودة',
+    description:
+      'أنظمة مطاط EPDM سويسرية مقاومة للأشعة فوق البنفسجية، مصممة لامتصاص الصدمات ومتانة الملاعب الخارجية ومناطق اللعب.',
+  },
+  Rebound: {
+    specialty: 'دهانات وبياض ملاعب إسكواش معتمدة من WSF',
+    description:
+      'الشركة البريطانية الرائدة في تصنيع أنظمة البياض والدهانات عالية التحمل لملاعب الإسكواش المعتمدة من الاتحاد الدولي.',
+  },
+  'Entre-Prises (EP Climbing)': {
+    specialty: 'جدران تسلق معتمدة من IFSC و Clip ’n Climb',
+    description:
+      'الرائد الفرنسي العالمي في جدران تسلق السرعة المعتمدة من IFSC وصالات التسلق ومنشآت المغامرات الترفيهية.',
+  },
+  Stramatel: {
+    specialty: 'شاشات FIBA ولوحات Scorepad والمكعبات المرئية',
+    description:
+      'المصنّع الفرنسي الرائد لشاشات النتائج LED المعتمدة من FIBA ووحدات التحكم اللمسية وساعات الهجوم والشاشات العملاقة.',
+  },
+  Bodet: {
+    specialty: 'شاشات النتائج الاحترافية ولوحات الملاعب',
+    description:
+      'علامة فرنسية عريقة في إلكترونيات الرياضة توفر شاشات نتائج عالية الوضوح وأنظمة توقيت متزامنة للصالات والأندية.',
+  },
+  'ALGE-Timing': {
+    specialty: 'أنظمة توقيت إلكترونية بدقة أجزاء من الألف من الثانية',
+    description:
+      'متخصص نمساوي في أنظمة التوقيت الرياضي الدقيقة لخطوط النهاية وبوابات الانطلاق ومعدات البطولات.',
+  },
+  Malmsten: {
+    specialty: 'مستلزمات المسابح الأولمبية المعتمدة من FINA',
+    description:
+      'المورّد السويدي الرسمي لحبال حارات السباق الدولية وفواصل منع الأمواج ومعدات الانطلاق وإكسسوارات البطولات المائية.',
+  },
+  'AstralPool · Hayward · Bomba PSH': {
+    specialty: 'مضخات وفلاتر تجارية وأنظمة ميكانيكا المسابح',
+    description:
+      'علامات إسبانية وأوروبية رائدة في مضخات المسابح التجارية عالية الكفاءة وخزانات الترشيح وأنظمة التدوير المتينة.',
+  },
+};
+
+const AR_DIVISIONS: Record<string, string> = {
+  'Khater Sports': 'خاطر سبورتس',
+  'Khater Play': 'خاطر بلاي',
+  'Khater Scapes': 'خاطر سكيبس',
+  'Khater Tech': 'خاطر تيك',
+  'Khater Aquatics': 'خاطر أكواتيكس',
+  'Khater Sports & Play': 'خاطر سبورتس وبلاي',
+};
+
+function DivisionPill({ division, dark = false, isAr = false }: { division: string; dark?: boolean; isAr?: boolean }) {
   const isMulti = division === 'Khater Sports & Play';
+  const label = isAr ? AR_DIVISIONS[division] ?? division : division;
   return (
     <span
-      className={`inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest ${
+      className={`inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest rtl:tracking-normal ${
         dark ? 'text-white' : 'text-[#5B5B5B]'
       }`}
     >
@@ -57,12 +150,14 @@ function DivisionPill({ division, dark = false }: { division: string; dark?: boo
           />
         )}
       </span>
-      <span>{division}</span>
+      <span>{label}</span>
     </span>
   );
 }
 
 export default function GlobalPartnersSection() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const sectionRef = useRef<HTMLElement | null>(null);
   const firstRender = useRef(true);
   const [cat, setCat] = useState('All');
@@ -143,8 +238,15 @@ export default function GlobalPartnersSection() {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="partners-head">
           <h2 className="text-3xl font-light tracking-tight text-black sm:text-4xl lg:text-5xl">
-            International{' '}
-            <span className="font-medium text-[#B3B3B3]">Partners &amp; Brands</span>
+            {isAr ? (
+              <>
+                الشركاء <span className="font-medium text-[#B3B3B3]">والعلامات العالمية</span>
+              </>
+            ) : (
+              <>
+                International <span className="font-medium text-[#B3B3B3]">Partners &amp; Brands</span>
+              </>
+            )}
           </h2>
         </div>
 
@@ -164,13 +266,13 @@ export default function GlobalPartnersSection() {
                   setCat(name);
                   setOpen(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rtl:tracking-normal ${
                   on
                     ? 'border-black bg-black text-white'
                     : 'border-[#B3B3B3] bg-white text-[#5B5B5B] hover:border-black hover:text-black'
                 }`}
               >
-                {name}
+                {isAr ? AR_CAT_LABELS[name] ?? name : name}
                 <span className="font-mono text-[10px] text-[#B3B3B3]">
                   {String(countFor(name)).padStart(2, '0')}
                 </span>
@@ -179,10 +281,14 @@ export default function GlobalPartnersSection() {
           })}
         </div>
 
-        <div className="partner-wall mt-8 overflow-hidden pl-px pt-px">
+        <div className="partner-wall mt-8 overflow-hidden ps-px pt-px">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((partner, i) => {
               const touchOpen = open === partner.name;
+              const arPartner = isAr ? AR_PARTNER_COPY[partner.name] : undefined;
+              const countryLabel = isAr ? AR_COUNTRIES[partner.country] ?? partner.country : partner.country;
+              const specialtyLabel = arPartner?.specialty ?? partner.specialty;
+              const descriptionLabel = arPartner?.description ?? partner.description;
 
               return (
                 <article
@@ -195,12 +301,12 @@ export default function GlobalPartnersSection() {
                       setOpen(touchOpen ? null : partner.name);
                     }
                   }}
-                  className="partner-tile group relative -ml-px -mt-px h-[290px] cursor-pointer overflow-hidden border border-[#B3B3B3] bg-white outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black"
+                  className="partner-tile group relative -ms-px -mt-px h-[290px] cursor-pointer overflow-hidden border border-[#B3B3B3] bg-white outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black"
                 >
                   <div className="absolute inset-0 flex flex-col justify-between p-6">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-2 top-6 select-none text-[6.5rem] font-black uppercase leading-none tracking-tighter text-transparent"
+                      className="pointer-events-none absolute -end-2 top-6 select-none text-[6.5rem] font-black uppercase leading-none tracking-tighter text-transparent"
                       style={{ WebkitTextStroke: '1.5px rgba(179,179,179,0.55)' }}
                     >
                       {partner.code}
@@ -210,8 +316,8 @@ export default function GlobalPartnersSection() {
                       <span className="font-mono text-xs font-bold tabular-nums tracking-[0.2em] text-[#B3B3B3]">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5B5B5B]">
-                        {partner.country}
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5B5B5B] rtl:tracking-normal">
+                        {countryLabel}
                       </span>
                     </div>
 
@@ -220,14 +326,14 @@ export default function GlobalPartnersSection() {
                         {partner.name}
                       </h3>
                       <p className="mt-2 line-clamp-2 text-xs font-light leading-snug text-[#5B5B5B]">
-                        {partner.specialty}
+                        {specialtyLabel}
                       </p>
                     </div>
 
                     <div className="relative flex items-center justify-between border-t border-[#B3B3B3]/40 pt-3">
-                      <DivisionPill division={partner.division} dark={false} />
-                      <span className="text-[10px] uppercase tracking-wider text-[#B3B3B3]">
-                        {partner.country}
+                      <DivisionPill division={partner.division} dark={false} isAr={isAr} />
+                      <span className="text-[10px] uppercase tracking-wider text-[#B3B3B3] rtl:tracking-normal">
+                        {countryLabel}
                       </span>
                     </div>
                   </div>
@@ -243,23 +349,23 @@ export default function GlobalPartnersSection() {
                       <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-[#B3B3B3]">
                         {partner.code}
                       </span>
-                      <ArrowUpRight size={18} className="text-white" />
+                      <ArrowUpRight size={18} className="text-white rtl:-scale-x-100" />
                     </div>
 
                     <div>
                       <h3 className="text-lg font-semibold leading-tight">{partner.name}</h3>
                       <p className="mt-1.5 text-xs font-semibold text-white">
-                        {partner.specialty}
+                        {specialtyLabel}
                       </p>
                       <p className="mt-3 line-clamp-4 text-xs font-light leading-relaxed text-[#B3B3B3]">
-                        {partner.description}
+                        {descriptionLabel}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between border-t border-white/15 pt-3">
-                      <DivisionPill division={partner.division} dark={true} />
-                      <span className="text-[10px] uppercase tracking-wider text-[#B3B3B3]">
-                        {partner.country}
+                      <DivisionPill division={partner.division} dark={true} isAr={isAr} />
+                      <span className="text-[10px] uppercase tracking-wider text-[#B3B3B3] rtl:tracking-normal">
+                        {countryLabel}
                       </span>
                     </div>
                   </div>

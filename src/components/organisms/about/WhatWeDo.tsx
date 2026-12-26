@@ -2,6 +2,9 @@
 
 import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getTranslations } from '@/constants/translations';
 import { DIVISIONS } from '@/constants/site';
 import darkLogo from '@/assets/logos/khater-dark.png';
 import turnkeyImg from '@/assets/what-we-do/turnkey.webp';
@@ -60,6 +63,9 @@ const SERVICES = [
 ];
 
 export default function WhatWeDo() {
+  const { lang } = useLanguage();
+  const c = getPageCopy(lang).aboutPage;
+  const navDivs = getTranslations(lang).nav.divisions;
   const [active, setActive] = useState(0);
 
   return (
@@ -70,25 +76,25 @@ export default function WhatWeDo() {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div>
           <h2 className="text-4xl font-light tracking-tight sm:text-5xl lg:text-6xl">
-            From concept <span className="font-medium text-white/60">to completion.</span>
+            {c.whatWeDoLead} <span className="font-medium text-white/60">{c.whatWeDoAccent}</span>
           </h2>
 
           <p className="mt-8 max-w-xl text-lg leading-8 text-white/80">
-            Khater Group goes beyond simply constructing facilities. We offer a complete range of services across
-            sports, aquatics, technology, landscapes, play and maintenance, including:
+            {c.whatWeDoIntro}
           </p>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 lg:mt-14 lg:h-[580px] lg:flex-row">
           {SERVICES.map((s, i) => {
             const on = i === active;
+            const copy = c.whatWeDoServices[s.id] ?? s;
             return (
               <div
                 key={s.id}
                 role="button"
                 tabIndex={0}
                 aria-expanded={on}
-                aria-label={s.title}
+                aria-label={copy.title}
                 onClick={() => setActive(i)}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
@@ -132,35 +138,45 @@ export default function WhatWeDo() {
                   aria-hidden="true"
                 />
 
-                <span className="absolute left-6 top-1/2 -translate-y-1/2 font-mono text-xs tabular-nums text-white/80 lg:top-6 lg:translate-y-0">
+                <span className="absolute start-6 top-1/2 -translate-y-1/2 font-mono text-xs tabular-nums text-white/80 lg:top-6 lg:translate-y-0">
                   0{i + 1}
                 </span>
 
-                <span
-                  className={`absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-medium uppercase tracking-[0.2em] text-white/90 transition-opacity duration-500 lg:bottom-6 lg:left-6 lg:top-auto lg:translate-y-0 lg:rotate-180 lg:[writing-mode:vertical-rl] ${
+                <div
+                  className={`pointer-events-none absolute start-16 top-1/2 -translate-y-1/2 transition-opacity duration-500 lg:bottom-6 lg:start-8 lg:top-auto lg:translate-y-0 ${
                     on ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  {s.label}
-                </span>
+                  <span className="block whitespace-nowrap text-sm font-medium uppercase tracking-[0.2em] text-white/90 rtl:tracking-normal lg:rotate-180 lg:text-xs xl:text-sm lg:[writing-mode:vertical-rl]">
+                    {copy.label}
+                  </span>
+                </div>
 
                 <div
                   className={`absolute inset-x-0 bottom-0 p-6 transition-opacity duration-500 md:p-8 ${
                     on ? 'opacity-100 delay-300' : 'pointer-events-none opacity-0'
                   }`}
                 >
-                  <h3 className="max-w-md text-2xl font-light tracking-tight sm:text-3xl">{s.title}</h3>
-                  <p className="mt-4 max-w-md text-sm leading-7 text-white/70">{s.description}</p>
+                  <h3 className="max-w-md text-2xl font-light tracking-tight sm:text-3xl">{copy.title}</h3>
+                  <p className="mt-4 max-w-md text-sm leading-7 text-white/70">{copy.description}</p>
                   <ul className="mt-5 flex flex-wrap gap-2" aria-label="Delivered by">
-                    {s.sectors.map((k) => (
-                      <li
-                        key={k}
-                        className="flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-black"
-                      >
-                        <img src={resolveAssetSrc(SECTORS[k].logo)} alt="" className="h-3.5 w-auto object-contain" />
-                        {SECTORS[k].name}
-                      </li>
-                    ))}
+                    {s.sectors.map((k) => {
+                      const divLabel =
+                        k === 'maintenance'
+                          ? lang === 'ar'
+                            ? 'الصيانة'
+                            : SECTORS[k].name
+                          : navDivs[k as keyof typeof navDivs] ?? SECTORS[k].name;
+                      return (
+                        <li
+                          key={k}
+                          className="flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-black rtl:tracking-normal"
+                        >
+                          <img src={resolveAssetSrc(SECTORS[k].logo)} alt="" className="h-3.5 w-auto object-contain" />
+                          {divLabel}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>
@@ -169,18 +185,18 @@ export default function WhatWeDo() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
-          <p className="text-sm text-white/55">Have a project in mind?</p>
+          <p className="text-sm text-white/55">{c.whatWeDoProjectPrompt}</p>
           <Link
             href="/contact"
             className="group inline-flex items-center gap-3 border-b border-white/40 pb-1 text-[15px] text-white transition-colors hover:border-white"
           >
-            Get in touch
+            {c.whatWeDoCta}
             <svg
               width="11"
               height="11"
               viewBox="0 0 11 11"
               fill="none"
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
               aria-hidden="true"
             >
               <path d="M2 9L9 2M3.5 2H9v5.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />

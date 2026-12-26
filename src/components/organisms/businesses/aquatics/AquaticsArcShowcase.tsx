@@ -1,5 +1,7 @@
 import ArcShowcaseAnimator from '@/components/molecules/ArcShowcaseAnimator';
+import { localizeAquaticsArcItems } from '@/constants/divisionsTranslations';
 import { ARC_AQUATICS_ITEMS } from '@/constants/aquaticsData';
+import { getServerLang } from '@/lib/i18n-server';
 
 const HEADING_LEAD = 'From 50m Olympic arenas to resort leisure pools,';
 const HEADING_ACCENT = 'built to World Aquatics precision.';
@@ -64,23 +66,40 @@ function LineIcon({ name }: { name: string }) {
   );
 }
 
-export default function AquaticsArcShowcase() {
+export default async function AquaticsArcShowcase() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+  const items = localizeAquaticsArcItems(ARC_AQUATICS_ITEMS, lang);
+
+  const headingLead = isAr
+    ? 'من المسابح الأولمبية بطول 50 متراً إلى مسابح المنتجعات الترفيهية،'
+    : HEADING_LEAD;
+  const headingAccent = isAr ? 'منفذة بدقة World Aquatics.' : HEADING_ACCENT;
+  const text = isAr
+    ? 'تصمم وتنفذ خاطر أكواتيكس حمامات السباحة الخرسانية ومسبقة الصنع تسليم مفتاح: مسابح أولمبية مطابقة لمعايير FINA، ومنشآت تدريب نصف أولمبية 25م، ومسابح ترفيهية معمارية، وغرف تنقية ميكانيكية قليلة الصيانة، وأنظمة توقيت لوحات اللمس.'
+    : TEXT;
+  const buttonLabel = isAr ? 'استكشف الأنظمة المائية' : BUTTON.label;
+  const moreText = isAr ? 'مسابح أولمبية · تدريب · ترفيه · تنقية · توقيت' : MORE;
+
   return (
-    <ArcShowcaseAnimator ariaLabel="Khater Aquatics Swimming Pools Overview" css={ARC_CSS}>
+    <ArcShowcaseAnimator
+      ariaLabel={isAr ? 'نظرة عامة على حمامات السباحة من خاطر أكواتيكس' : 'Khater Aquatics Swimming Pools Overview'}
+      css={ARC_CSS}
+    >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <div data-copy className="lg:col-span-5">
-            <h2 className="text-4xl font-light tracking-tight text-brand-black sm:text-5xl">
-              {HEADING_LEAD} <span className="font-medium text-black/60">{HEADING_ACCENT}</span>
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
+              {headingLead} <span className="font-medium text-black/60">{headingAccent}</span>
             </h2>
 
-            <p className="mt-5 text-base font-light leading-relaxed text-black/70">{TEXT}</p>
+            <p className="mt-5 text-base font-light leading-relaxed text-black/70">{text}</p>
 
             <a
               href={BUTTON.href}
-              className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#141414] py-2 pl-6 pr-2 text-[15px] font-medium text-white shadow-md transition duration-300 hover:bg-aquatics hover:shadow-lg"
+              className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#141414] py-2 ps-6 pe-2 text-[15px] font-medium text-white shadow-md transition duration-300 hover:bg-aquatics hover:shadow-lg"
             >
-              {BUTTON.label}
+              {buttonLabel}
               <span className="grid h-9 w-9 place-items-center rounded-full bg-aquatics-light text-white transition duration-300 group-hover:bg-white group-hover:text-aquatics">
                 <svg
                   width="14"
@@ -88,7 +107,7 @@ export default function AquaticsArcShowcase() {
                   viewBox="0 0 14 14"
                   fill="none"
                   aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                 >
                   <path
                     d="M2 7h10m0 0L8 3m4 4L8 11"
@@ -103,17 +122,17 @@ export default function AquaticsArcShowcase() {
           </div>
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
-            {ARC_AQUATICS_ITEMS.map((item) => (
-              <li key={item.name}>
+            {items.map((item, idx) => (
+              <li key={ARC_AQUATICS_ITEMS[idx].name}>
                 <a
                   data-tile
                   href={BUTTON.href}
                   className="group flex h-full flex-col items-center justify-between gap-3 rounded-2xl border border-black/10 bg-neutral-50 px-3 pb-3 pt-4 transition-all duration-300 hover:-translate-y-1 hover:border-aquatics-light/50 hover:bg-white hover:shadow-[0_16px_32px_-16px_rgba(0,0,0,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aquatics-light"
                 >
                   <span className="block h-14 w-full max-w-[104px]">
-                    <LineIcon name={item.name} />
+                    <LineIcon name={ARC_AQUATICS_ITEMS[idx].name} />
                   </span>
-                  <span className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-black/70 transition-colors group-hover:text-brand-black">
+                  <span className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-black/70 transition-colors group-hover:text-brand-black rtl:tracking-normal">
                     {item.name}
                   </span>
                 </a>
@@ -126,8 +145,10 @@ export default function AquaticsArcShowcase() {
                 href={BUTTON.href}
                 className="group flex h-full min-h-[116px] flex-col items-center justify-center gap-1 rounded-2xl border border-aquatics bg-aquatics px-3 py-4 text-center text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-12px_rgba(0,131,189,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-black"
               >
-                <span className="text-2xl font-light leading-none">+ More</span>
-                <span className="text-[10px] font-medium leading-snug text-white/85">{MORE}</span>
+                <span className="text-2xl font-light leading-none">
+                  {isAr ? '+ المزيد' : '+ More'}
+                </span>
+                <span className="text-[10px] font-medium leading-snug text-white/85">{moreText}</span>
               </a>
             </li>
           </ul>

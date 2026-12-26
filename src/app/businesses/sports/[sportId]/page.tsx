@@ -6,7 +6,13 @@ import SportNavigator from '@/components/organisms/sport-detail/SportNavigator';
 import SportProjects from '@/components/organisms/sport-detail/SportProjects';
 import SportSystems from '@/components/organisms/sport-detail/SportSystems';
 import { COURTS } from '@/constants/sportsDisciplines';
+import {
+  getSportCategoryLabel,
+  getSportDetailTitle,
+  localizeSportDiscipline,
+} from '@/constants/sportsDetailTranslations';
 import { resolveAssetSrc } from '@/lib/assets';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 interface SportDetailPageProps {
@@ -21,18 +27,25 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: SportDetailPageProps): Promise<Metadata> {
   const { sportId } = await params;
-  const sport = COURTS.find((c) => c.id === sportId);
+  const lang = await getServerLang();
+  const rawSport = COURTS.find((c) => c.id === sportId);
 
-  if (!sport) {
+  if (!rawSport) {
     return buildMetadata({
-      title: 'Sport Discipline Not Found',
-      description: 'The requested sport facility discipline could not be found.',
+      title: lang === 'ar' ? 'التخصص الرياضي غير موجود' : 'Sport Discipline Not Found',
+      description:
+        lang === 'ar'
+          ? 'تعذر العثور على التخصص الرياضي المطلوب.'
+          : 'The requested sport facility discipline could not be found.',
       path: `/businesses/sports/${sportId}`,
     });
   }
 
+  const sport = localizeSportDiscipline(rawSport, lang);
+  const title = getSportDetailTitle(sport, lang);
+
   return buildMetadata({
-    title: `${sport.name} Courts & Fields — Khater Sports`,
+    title: lang === 'ar' ? `${title} — خاطر سبورتس` : `${title} — Khater Sports`,
     description: sport.description,
     path: `/businesses/sports/${sport.id}`,
     keywords: [
@@ -54,16 +67,24 @@ export default async function SportDetailPage({ params }: SportDetailPageProps) 
     notFound();
   }
 
-  const sport = COURTS[curIdx];
-  const prevSport = COURTS[(curIdx - 1 + COURTS.length) % COURTS.length];
-  const nextSport = COURTS[(curIdx + 1) % COURTS.length];
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+
+  const sport = localizeSportDiscipline(COURTS[curIdx], lang);
+  const prevSport = localizeSportDiscipline(COURTS[(curIdx - 1 + COURTS.length) % COURTS.length], lang);
+  const nextSport = localizeSportDiscipline(COURTS[(curIdx + 1) % COURTS.length], lang);
+
+  const homeLabel = isAr ? 'الرئيسية' : 'Home';
+  const sportsLabel = isAr ? 'خاطر سبورتس' : 'Khater Sports';
+  const detailTitle = getSportDetailTitle(sport, lang);
+  const categoryLabel = getSportCategoryLabel(sport.category, lang);
 
   return (
     <div className="min-h-screen bg-white text-brand-black selection:bg-sports-light selection:text-white">
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: 'Home', path: '/eg' },
-          { name: 'Khater Sports', path: '/businesses/sports' },
+          { name: homeLabel, path: '/eg' },
+          { name: sportsLabel, path: '/businesses/sports' },
           { name: sport.name, path: `/businesses/sports/${sport.id}` },
         ])}
       />
@@ -71,27 +92,37 @@ export default async function SportDetailPage({ params }: SportDetailPageProps) 
       <BusinessDetailBanner
         image={sport.cover}
         breadcrumbs={[
-          { label: 'Home', to: '/eg' },
-          { label: 'Khater Sports', to: '/businesses/sports' },
+          { label: homeLabel, to: '/eg' },
+          { label: sportsLabel, to: '/businesses/sports' },
           { label: sport.name },
         ]}
-        eyebrow={sport.badge || sport.category}
-        title={`${sport.name} Courts & Fields`}
+        eyebrow={sport.badge || categoryLabel}
+        title={detailTitle}
         description={sport.description}
         accentColor="#DE1F26"
-        specsTitle="Discipline Profile"
+        specsTitle={isAr ? 'ملف التخصص' : 'Discipline Profile'}
         specs={[
-          { label: 'Category', value: sport.category },
+          { label: isAr ? 'التصنيف' : 'Category', value: categoryLabel },
           {
-            label: 'Delivered Projects',
-            value: sport.projects?.length > 0 ? `${sport.projects.length} Venues` : null,
+            label: isAr ? 'المشاريع المنفذة' : 'Delivered Projects',
+            value:
+              sport.projects?.length > 0
+                ? isAr
+                  ? `${sport.projects.length} مواقع`
+                  : `${sport.projects.length} Venues`
+                : null,
             highlight: true,
           },
           {
-            label: 'Approved Systems',
-            value: sport.systems?.length > 0 ? `${sport.systems.length} Surfaces` : null,
+            label: isAr ? 'الأنظمة المعتمدة' : 'Approved Systems',
+            value:
+              sport.systems?.length > 0
+                ? isAr
+                  ? `${sport.systems.length} أنظمة`
+                  : `${sport.systems.length} Surfaces`
+                : null,
           },
-          { label: 'Standard', value: sport.badge },
+          { label: isAr ? 'المعيار' : 'Standard', value: sport.badge },
         ]}
       />
 

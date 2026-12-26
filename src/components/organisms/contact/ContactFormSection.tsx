@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CONTACT_DIVISIONS } from '@/constants/contactData';
+import { CONTACT_DIVISIONS_AR, CONTACT_TIMELINES_AR } from '@/constants/contactTranslations';
 import { resolveAssetSrc } from '@/lib/assets';
 
 const TIMELINES = [
@@ -34,12 +36,15 @@ const COUNTRY_CODES = [
 ];
 
 export default function ContactFormSection() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [selectedDivision, setSelectedDivision] = useState('general');
   const [countryCode, setCountryCode] = useState('+20');
   const [timeline, setTimeline] = useState('Execution Within 3 Months');
   const [attachedFiles, setAttachedFiles] = useState<Array<{ name: string; size: string }>>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [ticketNumber, setTicketNumber] = useState('');
 
   const [formData, setFormData] = useState({
@@ -71,16 +76,40 @@ export default function ContactFormSection() {
     setAttachedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(null);
 
-    window.setTimeout(() => {
-      const randomTicket = `KH-${Math.floor(100000 + Math.random() * 900000)}`;
-      setTicketNumber(randomTicket);
-      setIsSubmitting(false);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          division: selectedDivision,
+          countryCode,
+          timeline,
+          attachments: attachedFiles,
+          ...formData,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(
+          data.error ||
+            (isAr ? 'حدث خطأ أثناء إرسال الطلب، برجاء المحاولة مرة أخرى.' : 'Failed to submit inquiry. Please try again.')
+        );
+        return;
+      }
+      setTicketNumber(data.ticketNumber || `KH-${Math.floor(100000 + Math.random() * 900000)}`);
       setIsSubmitted(true);
-    }, 1200);
+    } catch {
+      setSubmitError(
+        isAr ? 'تعذر الاتصال بالخادم، برجاء المحاولة مرة أخرى.' : 'Network error. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetForm = () => {
@@ -106,17 +135,28 @@ export default function ContactFormSection() {
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
               <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl lg:text-5xl">
-                Let’s Plan Your <br />
-                <span className="font-medium text-black/50">Next Landmark</span>
+                {isAr ? (
+                  <>
+                    لنخطط معاً <br />
+                    <span className="font-medium text-black/50">لمشروعك القادم</span>
+                  </>
+                ) : (
+                  <>
+                    Let’s Plan Your <br />
+                    <span className="font-medium text-black/50">Next Landmark</span>
+                  </>
+                )}
               </h2>
 
               <p className="mt-5 text-sm font-light leading-relaxed text-black/70 sm:text-base">
-                Submit project details, request feasibility consultations, or share tender drawings with our specialized commercial engineering teams across Egypt and Saudi Arabia.
+                {isAr
+                  ? 'أرسل تفاصيل مشروعك، أو اطلب استشارة جدوى، أو شارك رسومات المناقصة مع فرقنا الهندسية المتخصصة في مصر والمملكة العربية السعودية.'
+                  : 'Submit project details, request feasibility consultations, or share tender drawings with our specialized commercial engineering teams across Egypt and Saudi Arabia.'}
               </p>
 
               <div className="mt-8 border-t border-black/10 pt-6">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60">
-                  Select Sector / Specialized Division
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 rtl:tracking-normal">
+                  {isAr ? 'اختر القطاع / الشركة المتخصصة' : 'Select Sector / Specialized Division'}
                 </label>
                 <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
                   {CONTACT_DIVISIONS.map((div) => {
@@ -139,7 +179,9 @@ export default function ContactFormSection() {
                             div.id === 'general' ? 'h-3.5 w-3.5' : 'h-4 w-4'
                           }`}
                         />
-                        <span className="truncate">{div.name}</span>
+                        <span className="truncate">
+                          {isAr ? CONTACT_DIVISIONS_AR[div.id]?.name ?? div.name : div.name}
+                        </span>
                       </button>
                     );
                   })}
@@ -159,15 +201,21 @@ export default function ContactFormSection() {
                       </div>
                       <div>
                         <p className="font-semibold text-brand-black">
-                          {currentDivisionMeta.label}
+                          {isAr
+                            ? CONTACT_DIVISIONS_AR[currentDivisionMeta.id]?.label ?? currentDivisionMeta.label
+                            : currentDivisionMeta.label}
                         </p>
                         <p className="font-mono text-[11px] text-black/50">
-                          {currentDivisionMeta.name}
+                          {isAr
+                            ? CONTACT_DIVISIONS_AR[currentDivisionMeta.id]?.name ?? currentDivisionMeta.name
+                            : currentDivisionMeta.name}
                         </p>
                       </div>
                     </div>
                     <p className="mt-2.5 font-light leading-relaxed text-black/60">
-                      {currentDivisionMeta.description}
+                      {isAr
+                        ? CONTACT_DIVISIONS_AR[currentDivisionMeta.id]?.description ?? currentDivisionMeta.description
+                        : currentDivisionMeta.description}
                     </p>
                     <div className="mt-3 flex items-center gap-2 border-t border-black/[0.05] pt-2.5 font-mono text-[11px] text-black/50">
                       <span>Direct Channel:</span>
@@ -186,9 +234,13 @@ export default function ContactFormSection() {
                   <ShieldCheck size={20} strokeWidth={1.8} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-brand-black">Corporate Non-Disclosure &amp; Integrity</p>
+                  <p className="text-xs font-semibold text-brand-black">
+                    {isAr ? 'السرية التامة وحماية البيانات' : 'Corporate Non-Disclosure & Integrity'}
+                  </p>
                   <p className="text-[11px] leading-relaxed text-black/55">
-                    All drawings, BoQs, and proprietary project data remain strictly confidential.
+                    {isAr
+                      ? 'تُعامل جميع الرسومات وجداول الكميات وبيانات المشاريع بسرية تامة.'
+                      : 'All drawings, BoQs, and proprietary project data remain strictly confidential.'}
                   </p>
                 </div>
               </div>
@@ -204,14 +256,24 @@ export default function ContactFormSection() {
                   </div>
 
                   <h3 className="mt-5 text-2xl font-light text-brand-black">
-                    Inquiry Received Successfully
+                    {isAr ? 'تم استلام طلبك بنجاح' : 'Inquiry Received Successfully'}
                   </h3>
                   <p className="mx-auto mt-2 max-w-md text-sm font-light leading-relaxed text-black/60">
-                    Your request has been routed to the <strong className="font-semibold text-black">{currentDivisionMeta?.name}</strong> engineering team. An estimator will review your specifications shortly.
+                    {isAr ? (
+                      <>
+                        تم توجيه طلبك إلى الفريق الهندسي في <strong className="font-semibold text-black">{currentDivisionMeta?.name}</strong>، وسيتواصل معك فريق التسعير قريباً.
+                      </>
+                    ) : (
+                      <>
+                        Your request has been routed to the <strong className="font-semibold text-black">{currentDivisionMeta?.name}</strong> engineering team. An estimator will review your specifications shortly.
+                      </>
+                    )}
                   </p>
 
                   <div className="mx-auto mt-6 inline-flex flex-col items-center justify-center rounded-xl border border-black/10 bg-[#FAFAFA] px-6 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-black/50">Reference Ticket</span>
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-black/50 rtl:tracking-normal">
+                      {isAr ? 'رقم المرجع' : 'Reference Ticket'}
+                    </span>
                     <span className="font-mono text-xl font-bold tracking-wider text-brand-black">{ticketNumber}</span>
                   </div>
 
@@ -219,18 +281,18 @@ export default function ContactFormSection() {
                     <button
                       type="button"
                       onClick={handleResetForm}
-                      className="rounded-xl border border-black/15 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-black/[0.03]"
+                      className="rounded-xl border border-black/15 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-black/[0.03] rtl:tracking-normal"
                     >
-                      Submit Another Inquiry
+                      {isAr ? 'إرسال استفسار آخر' : 'Submit Another Inquiry'}
                     </button>
                     <a
                       href={`https://wa.me/201001204191?text=Hello%20Khater%20Group,%20following%20up%20on%20Inquiry%20Ticket:%20${ticketNumber}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl bg-black px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/80"
+                      className="inline-flex items-center gap-2 rounded-xl bg-black px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/80 rtl:tracking-normal"
                     >
                       <MessageSquare size={14} />
-                      <span>WhatsApp Follow-up</span>
+                      <span>{isAr ? 'المتابعة عبر واتساب' : 'WhatsApp Follow-up'}</span>
                     </a>
                   </div>
                 </div>
@@ -238,8 +300,8 @@ export default function ContactFormSection() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Full Name <span className="text-red-500">*</span>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'الاسم الكامل' : 'Full Name'} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -247,14 +309,14 @@ export default function ContactFormSection() {
                         required
                         value={formData.fullName}
                         onChange={handleInputChange}
-                        placeholder="e.g. Eng. Tarek Mansour"
+                        placeholder={isAr ? 'مثال: م. طارق منصور' : 'e.g. Eng. Tarek Mansour'}
                         className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Organization / Club / Company <span className="text-red-500">*</span>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'المؤسسة / النادي / الشركة' : 'Organization / Club / Company'} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -262,7 +324,7 @@ export default function ContactFormSection() {
                         required
                         value={formData.company}
                         onChange={handleInputChange}
-                        placeholder="e.g. Al Ahly SC / Orascom EPC"
+                        placeholder={isAr ? 'مثال: النادي الأهلي / أوراسكوم' : 'e.g. Al Ahly SC / Orascom EPC'}
                         className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
                       />
                     </div>
@@ -270,25 +332,26 @@ export default function ContactFormSection() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Work Email Address <span className="text-red-500">*</span>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'البريد الإلكتروني للعمل' : 'Work Email Address'} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="email"
                         name="email"
+                        dir="ltr"
                         required
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder="name@organization.com"
-                        className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
+                        className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none rtl:text-end"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Mobile / WhatsApp <span className="text-red-500">*</span>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'رقم الجوال / واتساب' : 'Mobile / WhatsApp'} <span className="text-red-500">*</span>
                       </label>
-                      <div className="flex gap-2">
+                      <div dir="ltr" className="flex gap-2">
                         <select
                           value={countryCode}
                           onChange={(e) => setCountryCode(e.target.value)}
@@ -315,8 +378,8 @@ export default function ContactFormSection() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Project Location (City / Country) <span className="text-red-500">*</span>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'موقع المشروع (المدينة / الدولة)' : 'Project Location (City / Country)'} <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -324,14 +387,14 @@ export default function ContactFormSection() {
                         required
                         value={formData.location}
                         onChange={handleInputChange}
-                        placeholder="e.g. New Administrative Capital, Egypt"
+                        placeholder={isAr ? 'مثال: العاصمة الإدارية الجديدة، مصر' : 'e.g. New Administrative Capital, Egypt'}
                         className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                        Project Timeline / Stage
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                        {isAr ? 'مرحلة / الجدول الزمني للمشروع' : 'Project Timeline / Stage'}
                       </label>
                       <select
                         value={timeline}
@@ -340,7 +403,7 @@ export default function ContactFormSection() {
                       >
                         {TIMELINES.map((t) => (
                           <option key={t} value={t}>
-                            {t}
+                            {isAr ? CONTACT_TIMELINES_AR[t] ?? t : t}
                           </option>
                         ))}
                       </select>
@@ -348,8 +411,8 @@ export default function ContactFormSection() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                      Service / Project Scope <span className="text-red-500">*</span>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                      {isAr ? 'الخدمة / نطاق المشروع' : 'Service / Project Scope'} <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -357,14 +420,18 @@ export default function ContactFormSection() {
                       required
                       value={formData.projectScope}
                       onChange={handleInputChange}
-                      placeholder="e.g. FIFA Quality Pro Synthetic Football Pitch & 8-Lane Running Track"
+                      placeholder={
+                        isAr
+                          ? 'مثال: ملعب كرة قدم معتمد FIFA ومضمار جري 8 حارات'
+                          : 'e.g. FIFA Quality Pro Synthetic Football Pitch & 8-Lane Running Track'
+                      }
                       className="w-full rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                      Detailed Project Specifications / Message <span className="text-red-500">*</span>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                      {isAr ? 'المواصفات الفنية التفصيلية / الرسالة' : 'Detailed Project Specifications / Message'} <span className="text-red-500">*</span>
                     </label>
                     <textarea
                       name="message"
@@ -372,14 +439,18 @@ export default function ContactFormSection() {
                       rows={4}
                       value={formData.message}
                       onChange={handleInputChange}
-                      placeholder="Please outline surface dimensions, existing sub-base status, target completion deadline, and any specific federation certifications needed..."
+                      placeholder={
+                        isAr
+                          ? 'يرجى توضيح الأبعاد التقريبية، وحالة الأرضية، وموعد التسليم المستهدف، والاعتمادات المطلوبة...'
+                          : 'Please outline surface dimensions, existing sub-base status, target completion deadline, and any specific federation certifications needed...'
+                      }
                       className="w-full resize-y rounded-xl border border-black/15 bg-[#FAFAFA] px-4 py-3 text-sm text-brand-black placeholder:text-black/35 transition focus:border-black focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70">
-                      Tender Drawings / BoQ Attachment (Optional)
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/70 rtl:tracking-normal">
+                      {isAr ? 'مرفقات الرسومات أو جدول الكميات (اختياري)' : 'Tender Drawings / BoQ Attachment (Optional)'}
                     </label>
                     <div className="relative rounded-xl border border-dashed border-black/20 bg-[#FAFAFA] p-4 text-center transition hover:border-black/40 hover:bg-black/[0.02]">
                       <input
@@ -392,10 +463,10 @@ export default function ContactFormSection() {
                       <div className="pointer-events-none flex flex-col items-center justify-center gap-1.5">
                         <Paperclip size={20} className="text-black/50" />
                         <p className="text-xs font-medium text-brand-black">
-                          Click to upload or drag &amp; drop files
+                          {isAr ? 'اضغط للرفع أو اسحب الملفات وأفلتها هنا' : 'Click to upload or drag & drop files'}
                         </p>
                         <p className="text-[10px] text-black/45">
-                          PDF, DWG, DXF, XLSX, ZIP (Max 25MB per file)
+                          {isAr ? 'PDF, DWG, DXF, XLSX, ZIP (بحد أقصى 25 ميجابايت لكل ملف)' : 'PDF, DWG, DXF, XLSX, ZIP (Max 25MB per file)'}
                         </p>
                       </div>
                     </div>
@@ -425,26 +496,36 @@ export default function ContactFormSection() {
                     )}
                   </div>
 
+                  {submitError && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="pt-2">
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group flex w-full items-center justify-center gap-2 rounded-xl bg-black px-6 py-4 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/85 disabled:opacity-50"
+                      className="group flex w-full items-center justify-center gap-2 rounded-xl bg-black px-6 py-4 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-black/85 disabled:opacity-50 rtl:tracking-normal"
                     >
                       {isSubmitting ? (
                         <>
                           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                          <span>Routing Request...</span>
+                          <span>{isAr ? 'جاري توجيه الطلب...' : 'Routing Request...'}</span>
                         </>
                       ) : (
                         <>
-                          <span>Submit Engineering Inquiry</span>
-                          <Send size={14} className="transition-transform group-hover:translate-x-1" />
+                          <span>{isAr ? 'إرسال الاستفسار الهندسي' : 'Submit Engineering Inquiry'}</span>
+                          <Send size={14} className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
                         </>
                       )}
                     </button>
                     <p className="mt-3 text-center text-[11px] text-black/50">
-                      Typical turnaround: initial review within <strong>24–48 hours</strong> by division project leads.
+                      {isAr ? (
+                        <>متوسط الرد: مراجعة أولية خلال <strong>24–48 ساعة</strong> من رؤساء المشاريع.</>
+                      ) : (
+                        <>Typical turnaround: initial review within <strong>24–48 hours</strong> by division project leads.</>
+                      )}
                     </p>
                   </div>
                 </form>

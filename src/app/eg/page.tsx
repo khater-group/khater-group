@@ -6,7 +6,10 @@ import ClientsSection from '@/components/organisms/home/ClientsSection';
 import GlobalPresence from '@/components/organisms/home/GlobalPresence';
 import Hero from '@/components/organisms/home/Hero';
 import ServicesSection from '@/components/organisms/home/ServicesSection';
+import { getPublicChampionships } from '@/lib/championships-db';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Khater Group Egypt | Sports, Aquatics, Tech, Scapes & Play',
@@ -25,7 +28,9 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function EgyptHomePage() {
+export default async function EgyptHomePage() {
+  const championships = await getPublicChampionships();
+
   return (
     <>
       <JsonLd
@@ -38,7 +43,7 @@ export default function EgyptHomePage() {
       <AboutSection />
       <ServicesSection />
       <GlobalPresence />
-      <ChampionshipsSection />
+      <ChampionshipsSection championships={championships} />
       <ClientsSection />
     </>
   );

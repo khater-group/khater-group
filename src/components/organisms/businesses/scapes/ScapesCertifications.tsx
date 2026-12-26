@@ -7,7 +7,9 @@ import {
   TreePine,
 } from 'lucide-react';
 import DivisionCertifications from '@/components/molecules/DivisionCertifications';
+import { localizeScapesCertifications } from '@/constants/divisionsTranslations';
 import { SCAPES_CERTIFICATIONS } from '@/constants/scapesData';
+import { getServerLang } from '@/lib/i18n-server';
 
 function renderScapesCertIcon(key: string) {
   switch (key) {
@@ -28,15 +30,22 @@ function renderScapesCertIcon(key: string) {
   }
 }
 
-export default function ScapesCertifications() {
+export default async function ScapesCertifications() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+
   return (
     <DivisionCertifications
-      ariaLabel="Landscape Engineering Certifications"
+      ariaLabel={isAr ? 'اعتمادات هندسة تنسيق المواقع' : 'Landscape Engineering Certifications'}
       theme="scapes"
-      headingLead="Certified to Global"
-      headingAccent="Landscape Norms"
-      description="Every hardscape plaza, softscape ecosystem, and smart irrigation network constructed by Khater Scapes adheres to British Standards (BS), ISO 14001 environmental frameworks, and LEED sustainability principles."
-      items={SCAPES_CERTIFICATIONS}
+      headingLead={isAr ? 'معتمدون وفق المعايير' : 'Certified to Global'}
+      headingAccent={isAr ? 'الدولية للاندسكيب' : 'Landscape Norms'}
+      description={
+        isAr
+          ? 'تلتزم كل ساحة حجرية ومساحة خضراء وشبكة ري ذكية تنفذها خاطر سكيبس بالمعايير البريطانية (BS) وأنظمة الإدارة البيئية ISO 14001 ومبادئ الاستدامة LEED.'
+          : 'Every hardscape plaza, softscape ecosystem, and smart irrigation network constructed by Khater Scapes adheres to British Standards (BS), ISO 14001 environmental frameworks, and LEED sustainability principles.'
+      }
+      items={localizeScapesCertifications(SCAPES_CERTIFICATIONS, lang)}
       renderIcon={renderScapesCertIcon}
     />
   );

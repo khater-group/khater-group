@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 
 interface FloatingNavDivision {
@@ -11,13 +12,34 @@ interface FloatingNavDivision {
   color: string;
 }
 
+const SHORT_LABELS: Record<string, { en: string; ar: string }> = {
+  sports: { en: 'Sports', ar: 'سبورتس' },
+  play: { en: 'Play', ar: 'بلاي' },
+  scapes: { en: 'Scapes', ar: 'سكيبس' },
+  tech: { en: 'Tech', ar: 'تيك' },
+  aquatics: { en: 'Aquatics', ar: 'أكواتيكس' },
+};
+
 export default function ProjectsFloatingNav({
   divisions = [],
 }: {
   divisions: FloatingNavDivision[];
 }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [activeSlug, setActiveSlug] = useState(divisions[0]?.slug || 'sports');
   const [visible, setVisible] = useState(false);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const activeEl = itemRefs.current[activeSlug];
+    if (!activeEl) return;
+    activeEl.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeSlug]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,55 +82,62 @@ export default function ProjectsFloatingNav({
   return (
     <aside
       aria-label="Projects Sector Navigation"
-      className={`fixed left-3.5 top-1/2 z-40 -translate-y-1/2 transition-all duration-500 ease-out sm:left-6 ${
+      className={`fixed bottom-5 start-3 end-20 z-40 flex justify-center transition-all duration-500 ease-out md:inset-x-0 md:bottom-6 ${
         visible
-          ? 'pointer-events-auto translate-x-0 opacity-100'
-          : 'pointer-events-none -translate-x-10 opacity-0'
+          ? 'pointer-events-auto translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-8 opacity-0'
       }`}
     >
       <nav
-        className="flex flex-col items-center gap-2 rounded-full border border-black/10 bg-white/95 px-2 py-3.5 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-2xl transition-all duration-300 sm:px-2.5 sm:py-4"
+        className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-black/10 bg-white/90 p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22),0_4px_16px_rgba(0,0,0,0.06)] backdrop-blur-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5 sm:p-2"
       >
         {divisions.map((div) => {
           const isActive = activeSlug === div.slug;
+          const shortLabel = SHORT_LABELS[div.slug]?.[isAr ? 'ar' : 'en'] ?? div.name;
 
           return (
             <button
               key={div.id}
+              ref={(el) => {
+                itemRefs.current[div.slug] = el;
+              }}
               type="button"
               onClick={() => scrollToDivision(div.slug)}
-              aria-label={`Jump to ${div.name} projects`}
-              className={`group relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 sm:h-11 sm:w-11 ${
+              aria-label={div.name}
+              aria-current={isActive ? 'true' : undefined}
+              className={`group relative flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-2.5 ${
                 isActive
-                  ? 'scale-105 bg-black/[0.06] opacity-100 shadow-sm'
-                  : 'opacity-40 hover:scale-105 hover:bg-black/[0.03] hover:opacity-100'
+                  ? 'bg-[#101010] text-white shadow-md'
+                  : 'text-black/65 hover:bg-black/[0.05] hover:text-black'
               }`}
             >
-              <img
-                src={resolveAssetSrc(div.logo)}
-                alt={div.name}
-                className="h-6 w-6 object-contain transition-transform duration-300 sm:h-7 sm:w-7"
-              />
-
-              {isActive && (
-                <span
-                  className="absolute -left-1 h-1.5 w-1.5 rounded-full shadow-sm"
-                  style={{ backgroundColor: div.color }}
-                  aria-hidden="true"
+              <span
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors ${
+                  isActive ? 'bg-white' : 'bg-black/[0.04] group-hover:bg-white'
+                }`}
+              >
+                <img
+                  src={resolveAssetSrc(div.logo)}
+                  alt=""
+                  className="h-4 w-4 object-contain"
                 />
-              )}
+              </span>
 
               <span
-                role="tooltip"
-                className="pointer-events-none absolute left-full ml-3.5 flex -translate-x-1 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-brand-black/95 px-3 py-1.5 text-xs font-medium tracking-wide text-white opacity-0 shadow-xl backdrop-blur-xl transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                className={`whitespace-nowrap tracking-wide rtl:tracking-normal ${
+                  isActive ? 'inline' : 'hidden sm:inline'
+                }`}
               >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: div.color }}
-                  aria-hidden="true"
-                />
-                {div.name}
+                {shortLabel}
               </span>
+
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-300 ${
+                  isActive ? 'scale-100 opacity-100' : 'scale-0 opacity-0 sm:hidden'
+                }`}
+                style={{ backgroundColor: div.color }}
+              />
             </button>
           );
         })}

@@ -59,7 +59,7 @@ export default function BusinessDetailBanner({
 
       {/* Scrims */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.65)_50%,rgba(0,0,0,0.35)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.65)_50%,rgba(0,0,0,0.35)_100%)] rtl:bg-[linear-gradient(270deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.65)_50%,rgba(0,0,0,0.35)_100%)]"
         aria-hidden="true"
       />
       <div
@@ -70,7 +70,7 @@ export default function BusinessDetailBanner({
       <Container className="flex flex-col justify-end">
         {breadcrumbs.length > 0 && (
           <nav aria-label="Breadcrumb" {...anim(0, 'mb-6')}>
-            <ol className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-brand-silver">
+            <ol className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-brand-silver rtl:tracking-normal">
               {breadcrumbs.map((b, i) => (
                 <li key={`${b.label}-${i}`} className="flex items-center gap-2">
                   {b.to ? (
@@ -87,7 +87,7 @@ export default function BusinessDetailBanner({
                     </span>
                   )}
                   {i < breadcrumbs.length - 1 && (
-                    <ChevronRight size={13} className="text-white/30" aria-hidden="true" />
+                    <ChevronRight size={13} className="text-white/30 rtl:rotate-180" aria-hidden="true" />
                   )}
                 </li>
               ))}
@@ -101,7 +101,7 @@ export default function BusinessDetailBanner({
               <div
                 {...anim(
                   100,
-                  'mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md'
+                  'mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md rtl:tracking-normal'
                 )}
               >
                 <GroupMark className="h-3.5 w-auto" />
@@ -138,7 +138,7 @@ export default function BusinessDetailBanner({
               )}
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <span className="font-mono text-xs uppercase tracking-widest text-brand-silver">
+                <span className="font-mono text-xs uppercase tracking-widest text-brand-silver rtl:tracking-normal">
                   {specsTitle}
                 </span>
                 <Trophy size={16} style={{ color: accentColor }} aria-hidden="true" />
@@ -163,7 +163,7 @@ export default function BusinessDetailBanner({
       </Container>
 
       <span
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-white/40 via-white/10 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-white/40 via-white/10 to-transparent rtl:bg-gradient-to-l"
         aria-hidden="true"
       />
     </header>

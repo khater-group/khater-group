@@ -1,4 +1,22 @@
-import { ArrowUpRight, Clock, FileText, MapPin, MessageSquare, Phone } from 'lucide-react';
+import { ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react';
+import { getServerLang } from '@/lib/i18n-server';
+
+const AR_CARDS: Record<string, { tag: string; title: string; description: string; secondaryPhone: string; actionText: string }> = {
+  cairo: {
+    tag: 'المقر الرئيسي',
+    title: 'مركز القاهرة الرئيسي',
+    description: 'مبنى نماء، امتداد رمسيس، مدينة نصر، القاهرة، مصر',
+    secondaryPhone: '02-2346120/1/2/3',
+    actionText: 'عرض على الخريطة',
+  },
+  riyadh: {
+    tag: 'المكتب الإقليمي',
+    title: 'مكتب الرياض — السعودية',
+    description: 'الرياض، المملكة العربية السعودية',
+    secondaryPhone: 'الأحد – الخميس: 8:30 ص – 4:30 م',
+    actionText: 'عرض على الخريطة',
+  },
+};
 
 const QUICK_CARDS = [
   {
@@ -31,45 +49,19 @@ const QUICK_CARDS = [
     isExternal: false,
     icon: MapPin,
   },
-  {
-    id: 'whatsapp',
-    tag: 'Instant Channel',
-    title: 'WhatsApp Concierge',
-    description: 'Instant technical & commercial inquiry with our project management team.',
-    phone: '+20 100 120 4191',
-    phoneHref: 'https://wa.me/201001204191?text=Hello%20Khater%20Group,%20I%20would%20like%20to%20inquire%20about%20a%20project.',
-    secondaryPhone: 'Sunday – Thursday: 8:30 – 4:30',
-    email: 'info@khatersports.com',
-    hours: 'Fast Response Time',
-    actionText: 'Chat on WhatsApp',
-    actionHref: 'https://wa.me/201001204191?text=Hello%20Khater%20Group,%20I%20would%20like%20to%20inquire%20about%20a%20project.',
-    isExternal: true,
-    icon: MessageSquare,
-  },
-  {
-    id: 'tenders',
-    tag: 'Tenders & RFPs',
-    title: 'Commercial Bidding Desk',
-    description: 'Direct submission of BoQs, tender drawings, and turnkey EPC inquiries.',
-    phone: 'info@khatersports.com',
-    phoneHref: 'mailto:info@khatersports.com',
-    secondaryPhone: 'Technical Review Team',
-    email: 'info@khatersports.com',
-    hours: 'Dedicated Estimations Team',
-    actionText: 'Submit RFP Below',
-    actionHref: '#inquiry-form',
-    isExternal: false,
-    icon: FileText,
-  },
 ];
 
-export default function ContactQuickCards() {
+export default async function ContactQuickCards() {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+
   return (
     <section className="relative border-b border-black/10 bg-[#FAFAFA] py-12 text-brand-black sm:py-16">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {QUICK_CARDS.map((card) => {
             const Icon = card.icon;
+            const ar = isAr ? AR_CARDS[card.id] : undefined;
             return (
               <div
                 key={card.id}
@@ -77,8 +69,8 @@ export default function ContactQuickCards() {
               >
                 <div>
                   <div className="flex items-center justify-between border-b border-black/[0.06] pb-3.5">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
-                      {card.tag}
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50 rtl:tracking-normal">
+                      {ar?.tag ?? card.tag}
                     </span>
                     <span className="grid h-8 w-8 place-items-center rounded-lg border border-black/10 bg-black/[0.03] text-black/70 transition-colors group-hover:border-black/30 group-hover:bg-black group-hover:text-white">
                       <Icon size={15} strokeWidth={1.8} />
@@ -86,10 +78,10 @@ export default function ContactQuickCards() {
                   </div>
 
                   <h3 className="mt-4 text-lg font-semibold tracking-tight text-brand-black">
-                    {card.title}
+                    {ar?.title ?? card.title}
                   </h3>
                   <p className="mt-1.5 text-xs font-light leading-relaxed text-black/60">
-                    {card.description}
+                    {ar?.description ?? card.description}
                   </p>
 
                   <div className="mt-4 space-y-1.5 border-t border-black/[0.04] pt-3.5 text-xs">
@@ -100,13 +92,13 @@ export default function ContactQuickCards() {
                       className="flex items-center gap-2 font-medium text-brand-black transition hover:text-black/60"
                     >
                       <Phone size={13} className="shrink-0 text-black/40" />
-                      <span className="truncate">{card.phone}</span>
+                      <span dir="ltr" className="truncate">{card.phone}</span>
                     </a>
 
                     {card.secondaryPhone && (
                       <p className="flex items-center gap-2 text-[11px] text-black/50">
                         <Clock size={13} className="shrink-0 text-black/40" />
-                        <span className="truncate">{card.secondaryPhone}</span>
+                        <span className="truncate">{ar?.secondaryPhone ?? card.secondaryPhone}</span>
                       </p>
                     )}
                   </div>
@@ -117,10 +109,10 @@ export default function ContactQuickCards() {
                     href={card.actionHref}
                     target={card.isExternal ? '_blank' : undefined}
                     rel={card.isExternal ? 'noopener noreferrer' : undefined}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-black transition-colors group-hover:text-black/60"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-black transition-colors group-hover:text-black/60 rtl:tracking-normal"
                   >
-                    <span>{card.actionText}</span>
-                    <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <span>{ar?.actionText ?? card.actionText}</span>
+                    <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                   </a>
                 </div>
               </div>

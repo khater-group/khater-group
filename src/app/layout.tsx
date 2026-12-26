@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter_Tight } from 'next/font/google';
+import { Cairo, Inter_Tight } from 'next/font/google';
 import type { ReactNode } from 'react';
 import JsonLd from '@/components/atoms/JsonLd';
 import Footer from '@/components/organisms/layout/Footer';
 import LayoutChrome from '@/components/organisms/layout/LayoutChrome';
 import Navbar from '@/components/organisms/layout/Navbar';
+import { LanguageProvider } from '@/components/providers/LanguageProvider';
+import { getDir } from '@/lib/i18n';
+import { getServerLang } from '@/lib/i18n-server';
 import {
   DEFAULT_OG_IMAGE,
   organizationJsonLd,
@@ -17,6 +20,13 @@ const interTight = Inter_Tight({
   subsets: ['latin'],
   weight: ['200', '300', '400', '600', '700'],
   variable: '--font-inter-tight',
+  display: 'swap',
+});
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-cairo',
   display: 'swap',
 });
 
@@ -77,14 +87,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lang = await getServerLang();
+  const dir = getDir(lang);
+
   return (
-    <html lang="en" dir="ltr" className={interTight.variable}>
+    <html
+      lang={lang}
+      dir={dir}
+      className={`${interTight.variable} ${cairo.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <JsonLd data={organizationJsonLd()} />
-        <LayoutChrome navbar={<Navbar />} footer={<Footer />}>
-          {children}
-        </LayoutChrome>
+        <LanguageProvider initialLang={lang}>
+          <LayoutChrome navbar={<Navbar />} footer={<Footer />}>
+            {children}
+          </LayoutChrome>
+        </LanguageProvider>
       </body>
     </html>
   );

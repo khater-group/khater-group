@@ -5,10 +5,12 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowUpRight,
+  Building2,
   Database,
   Edit3,
   FolderKanban,
   Loader2,
+  Mail,
   MapPin,
   Plus,
   RefreshCw,
@@ -16,10 +18,14 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Trophy,
   X,
 } from 'lucide-react';
 import type { PortfolioProject } from '@/types/projects';
 import type { DivisionSlug } from '@/types/site';
+import ChampionshipsManager from './ChampionshipsManager';
+import ContactManager from './ContactManager';
+import KsaProjectsManager from './KsaProjectsManager';
 
 interface DashboardStats {
   total: number;
@@ -94,6 +100,7 @@ function projectToForm(project: PortfolioProject): ProjectFormState {
 }
 
 export default function ProjectsDashboardClient() {
+  const [activeTab, setActiveTab] = useState<'projects' | 'ksa' | 'championships' | 'contact'>('projects');
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [stats, setStats] = useState<DashboardStats>({
     total: 0,
@@ -306,38 +313,102 @@ export default function ProjectsDashboardClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black transition hover:bg-black/5"
-            >
-              عرض صفحة المشاريع
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            {activeTab === 'projects' && (
+              <>
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black transition hover:bg-black/5"
+                >
+                  عرض صفحة المشاريع
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
 
-            <button
-              type="button"
-              onClick={handleSeed}
-              disabled={seeding}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black transition hover:bg-black/5 disabled:opacity-50"
-              title="استيراد المشاريع الافتراضية إلى MySQL"
-            >
-              {seeding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              استيراد المشاريع الافتراضية
-            </button>
+                <button
+                  type="button"
+                  onClick={handleSeed}
+                  disabled={seeding}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black transition hover:bg-black/5 disabled:opacity-50"
+                  title="استيراد المشاريع الافتراضية إلى MySQL"
+                >
+                  {seeding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  استيراد المشاريع الافتراضية
+                </button>
 
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-black/85"
-            >
-              <Plus className="h-4 w-4" />
-              إضافة مشروع جديد
-            </button>
+                <button
+                  type="button"
+                  onClick={openCreateModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-black/85"
+                >
+                  <Plus className="h-4 w-4" />
+                  إضافة مشروع جديد
+                </button>
+              </>
+            )}
           </div>
+        </div>
+
+        {/* Section Tabs */}
+        <div className="mx-auto flex max-w-[1380px] gap-2 border-t border-black/5 px-5 py-2.5 sm:px-8">
+          <button
+            type="button"
+            onClick={() => setActiveTab('projects')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'projects'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-[#5B5B5B] hover:bg-black/5 hover:text-black'
+            }`}
+          >
+            <FolderKanban className="h-3.5 w-3.5" />
+            المشاريع (Projects)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ksa')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'ksa'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-[#5B5B5B] hover:bg-black/5 hover:text-black'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            مشاريع السعودية (KSA)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('championships')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'championships'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-[#5B5B5B] hover:bg-black/5 hover:text-black'
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            البطولات (Our Championships)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('contact')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'contact'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-[#5B5B5B] hover:bg-black/5 hover:text-black'
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5" />
+            طلبات التواصل (Contact)
+          </button>
         </div>
       </header>
 
       <div className="mx-auto max-w-[1380px] space-y-6 px-5 py-7 sm:px-8">
+        {activeTab === 'ksa' ? (
+          <KsaProjectsManager />
+        ) : activeTab === 'championships' ? (
+          <ChampionshipsManager />
+        ) : activeTab === 'contact' ? (
+          <ContactManager />
+        ) : (
+          <>
         {/* DB Connection Error Banner */}
         {dbError && (
           <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
@@ -607,6 +678,8 @@ export default function ProjectsDashboardClient() {
             </div>
           )}
         </section>
+          </>
+        )}
       </div>
 
       {/* Create / Edit Modal */}

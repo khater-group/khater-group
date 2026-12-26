@@ -1,5 +1,7 @@
 import { ArrowUpRight, MapPin } from 'lucide-react';
+import { localizeProjects } from '@/constants/projectsTranslations';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
+import { getServerLang } from '@/lib/i18n-server';
 import type { PortfolioProject } from '@/types/projects';
 import type { DivisionSlug } from '@/types/site';
 import DivisionSectionAnimator from './DivisionSectionAnimator';
@@ -16,7 +18,7 @@ export interface DivisionDisplayConfig {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export default function DivisionProjectsSection({
+export default async function DivisionProjectsSection({
   division,
   projects,
   bgLight = false,
@@ -25,6 +27,10 @@ export default function DivisionProjectsSection({
   projects: PortfolioProject[];
   bgLight?: boolean;
 }) {
+  const lang = await getServerLang();
+  const isAr = lang === 'ar';
+  const localizedProjects = localizeProjects(projects, lang);
+
   return (
     <DivisionSectionAnimator
       id={`projects-${division.slug}`}
@@ -37,11 +43,11 @@ export default function DivisionProjectsSection({
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/10 bg-white p-1 shadow-sm">
               <img src={resolveAssetSrc(division.logo)} alt="" className="h-full w-full object-contain" />
             </span>
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.24em] text-black">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.24em] text-black rtl:tracking-normal">
               {division.name}
             </span>
             <span className="rounded-full bg-black/5 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5B5B5B]">
-              {pad(projects.length)} Projects
+              {pad(localizedProjects.length)} {isAr ? 'مشاريع' : 'Projects'}
             </span>
           </div>
 
@@ -51,7 +57,7 @@ export default function DivisionProjectsSection({
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {projects.map((project, idx) => (
+          {localizedProjects.map((project, idx) => (
             <ProjectCardTrigger
               key={project.id}
               project={project}
@@ -85,8 +91,10 @@ export default function DivisionProjectsSection({
 
               <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#5B5B5B]">
-                    <span className="truncate">{project.client ? project.client.split('&')[0].trim() : 'Turnkey Scope'}</span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#5B5B5B] rtl:tracking-normal">
+                    <span className="truncate">
+                      {project.client ? project.client.split('&')[0].trim() : isAr ? 'تنفيذ متكامل' : 'Turnkey Scope'}
+                    </span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-[#8E8E8E]">
                       <MapPin size={11} />
                       <span>{project.location.split(',')[0]}</span>
@@ -119,15 +127,15 @@ export default function DivisionProjectsSection({
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#8E8E8E]">
                     {division.name}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-black transition-transform group-hover:translate-x-0.5">
-                    View Scope
-                    <ArrowUpRight size={13} />
+                  <span className="inline-flex items-center gap-1 font-semibold text-black transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                    {isAr ? 'عرض النطاق' : 'View Scope'}
+                    <ArrowUpRight size={13} className="rtl:-scale-x-100" />
                   </span>
                 </div>
               </div>
 
               <span
-                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-black transition-transform duration-500 group-hover:scale-x-100"
+                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-black transition-transform duration-500 rtl:origin-right group-hover:scale-x-100"
                 aria-hidden="true"
               />
             </ProjectCardTrigger>

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Award, Layers, Leaf, Plus, ShieldCheck, Trophy } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getPageCopy } from '@/constants/pagesTranslations';
 import experienceImg from '@/assets/why-choose/experience.webp';
 import qualityImg from '@/assets/why-choose/quality.webp';
 import solutionsImg from '@/assets/why-choose/solutions.webp';
@@ -72,6 +74,8 @@ function useInView(threshold = 0.35) {
 }
 
 export default function WhyChoose() {
+  const { lang } = useLanguage();
+  const c = getPageCopy(lang).aboutPage;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ref, inView] = useInView();
@@ -91,7 +95,7 @@ export default function WhyChoose() {
 
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <h2 className="text-4xl font-light tracking-tight sm:text-5xl lg:text-6xl">
-          Why Choose <span className="font-medium text-black/50">Khater Group?</span>
+          {c.whyLead} <span className="font-medium text-black/50">{c.whyAccent}</span>
         </h2>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -118,7 +122,7 @@ export default function WhyChoose() {
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,transparent_30%,transparent_55%,rgba(0,0,0,0.72)_100%)] transition-opacity duration-500 ease-out group-hover:opacity-0"
               aria-hidden="true"
             />
-            <p className="absolute bottom-6 left-7 z-10 font-mono text-xs tabular-nums tracking-[0.2em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+            <p className="absolute bottom-6 start-7 z-10 font-mono text-xs tabular-nums tracking-[0.2em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
               {pad(active + 1)} <span className="text-white/70">/ {pad(n)}</span>
             </p>
           </div>
@@ -131,6 +135,7 @@ export default function WhyChoose() {
             {REASONS.map((r, i) => {
               const on = i === active;
               const Icon = r.icon;
+              const copy = c.whyReasons[i] ?? r;
 
               return (
                 <li key={r.id} className="relative border-b border-black/15">
@@ -140,7 +145,7 @@ export default function WhyChoose() {
                     aria-controls={`why-${r.id}`}
                     onClick={() => setActive(i)}
                     onFocus={() => setActive(i)}
-                    className="group flex w-full items-center gap-5 py-4 text-left outline-none"
+                    className="group flex w-full items-center gap-5 py-4 text-start outline-none"
                   >
                     <span
                       className={`w-7 font-mono text-xs tabular-nums transition duration-300 ${
@@ -155,7 +160,7 @@ export default function WhyChoose() {
                         on ? 'text-black' : 'text-black/50 group-hover:text-black/80'
                       }`}
                     >
-                      {r.title}
+                      {copy.title}
                     </span>
 
                     <span
@@ -183,8 +188,8 @@ export default function WhyChoose() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="max-w-xl pb-6 pl-12 pr-4 text-base leading-7 text-black/60 sm:pr-16">
-                        {r.description}
+                      <p className="max-w-xl pb-6 ps-12 pe-4 text-base leading-7 text-black/60 sm:pe-16">
+                        {c.whyReasons[i]?.description ?? r.description}
                       </p>
                     </div>
                   </div>
@@ -193,7 +198,7 @@ export default function WhyChoose() {
                     <span
                       key={i}
                       aria-hidden="true"
-                      className="absolute bottom-[-1px] left-0 block h-px bg-black"
+                      className="absolute bottom-[-1px] start-0 block h-px bg-black"
                       style={
                         reduced
                           ? { width: '100%' }

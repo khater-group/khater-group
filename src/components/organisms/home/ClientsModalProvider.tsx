@@ -11,6 +11,8 @@ import {
   type RefObject,
 } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { localizeClientProfile } from '@/constants/clientsTranslations';
 import { ArrowUpRight, MapPin, X } from 'lucide-react';
 import { resolveAssetSrc } from '@/lib/assets';
 import type {
@@ -191,14 +193,33 @@ function NoPhotoVisual({
   );
 }
 
+const AR_DIVISION_LABELS: Record<ClientDivisionKey, string> = {
+  sports: 'خاطر سبورتس',
+  play: 'خاطر بلاي',
+  scapes: 'خاطر سكيبس',
+  tech: 'خاطر تيك',
+  aquatics: 'خاطر أكواتيكس',
+};
+
+const AR_SECTORS: Record<string, string> = {
+  'Sports Club': 'نادي رياضي',
+  'Real Estate Developer': 'مطور عقاري',
+  'Hospitality & Resort': 'فنادق ومنتجعات',
+  'University & School': 'جامعات ومدارس',
+  'Government & Federation': 'جهات واتحادات رياضية',
+  'Corporate & Community': 'مؤسسات ومجتمعات عمرانية',
+};
+
 function ProjectCard({
   project,
   imageBroken,
   onImageError,
+  isAr,
 }: {
   project: ClientProjectItem;
   imageBroken: boolean;
   onImageError: () => void;
+  isAr: boolean;
 }) {
   const brand = DIVISION_BRANDS[project.division];
   const showPhoto = Boolean(project.image) && !imageBroken;
@@ -244,7 +265,7 @@ function ProjectCard({
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"
             />
-            <span className="absolute right-3 bottom-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/85 uppercase">
+            <span className="absolute end-3 bottom-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/85 uppercase">
               {project.year}
             </span>
           </>
@@ -253,7 +274,7 @@ function ProjectCard({
         )}
 
         <span
-          className="absolute top-2.5 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-md"
+          className="absolute top-2.5 start-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-md rtl:tracking-normal"
           style={{
             backgroundColor: `${brand.c1}dd`,
             border: `1px solid ${brand.c2}99`,
@@ -263,7 +284,7 @@ function ProjectCard({
             className="h-1.5 w-1.5 rounded-full"
             style={{ backgroundColor: brand.c2 }}
           />
-          {project.divisionLabel}
+          {isAr ? AR_DIVISION_LABELS[project.division] : project.divisionLabel}
         </span>
       </div>
 
@@ -293,12 +314,15 @@ function ProjectCard({
 }
 
 function ClientProjectsModal({
-  client,
+  client: rawClient,
   onClose,
 }: {
   client: ClientProfile;
   onClose: () => void;
 }) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
+  const client = localizeClientProfile(rawClient, lang);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -358,12 +382,12 @@ function ClientProjectsModal({
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold tracking-[0.14em] text-neutral-500 uppercase">
-                  {client.sector}
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-neutral-500 uppercase rtl:tracking-normal">
+                  {isAr ? AR_SECTORS[client.sector] ?? client.sector : client.sector}
                 </span>
                 <span className="text-neutral-300">·</span>
                 <span className="font-mono text-[11px] font-semibold text-black">
-                  {count} Delivered Projects
+                  {count} {isAr ? 'مشاريع منفذة' : 'Delivered Projects'}
                 </span>
               </div>
               <h3
@@ -394,6 +418,7 @@ function ClientProjectsModal({
                 <ProjectCard
                   key={itemKey}
                   project={project}
+                  isAr={isAr}
                   imageBroken={Boolean(brokenImages[itemKey])}
                   onImageError={() =>
                     setBrokenImages((prev) => ({
@@ -417,8 +442,8 @@ function ClientProjectsModal({
             onClick={onClose}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black px-4 py-1.5 text-xs font-semibold tracking-wide text-white transition-transform hover:-translate-y-0.5"
           >
-            Inquire About Similar Work
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            {isAr ? 'استفسر عن مشاريع مماثلة' : 'Inquire About Similar Work'}
+            <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
           </Link>
         </div>
       </div>

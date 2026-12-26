@@ -69,7 +69,7 @@ export default function DivisionCertifications({
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-10 md:flex-row md:items-end">
           <div>
-            <h2 className="text-3xl font-light tracking-tight text-brand-black sm:text-4xl lg:text-5xl">
+            <h2 className="text-2xl font-light tracking-tight text-brand-black sm:text-3xl lg:text-4xl">
               {headingLead}{' '}
               <span className="font-medium text-black/50">{headingAccent}</span>
             </h2>
@@ -95,7 +95,7 @@ export default function DivisionCertifications({
                       {renderIcon(cert.key)}
                     </div>
                     <div>
-                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-brand-black">
+                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-brand-black rtl:tracking-normal">
                         {cert.code}
                       </span>
                       {cert.sub && (
@@ -127,7 +127,7 @@ export default function DivisionCertifications({
               </div>
 
               <div className="relative z-10 mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-[11px] text-[#5B5B5B]">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-black/60">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-black/60 rtl:tracking-normal">
                   {cert.code}
                 </span>
                 <span

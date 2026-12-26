@@ -12,7 +12,12 @@ import {
 import Link from 'next/link';
 import servicesBg from '@/assets/services/services-bg.png';
 import darkLogo from '@/assets/logos/khater-dark.png';
+import maintenanceLogo from '@/assets/logos/khater-maintenance.png';
+import maintenance from '@/assets/logos/khater-maintenance.png';
+
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DIVISIONS } from '@/constants/site';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc, type AssetSource } from '@/lib/assets';
 
 const LOGO = Object.fromEntries(DIVISIONS.map((d) => [d.slug, d.logo])) as Record<
@@ -69,6 +74,7 @@ const serviceCategories: ServiceCategory[] = [
   {
     id: 'maintenance',
     name: 'Maintenance',
+    logo: maintenanceLogo,
     items: ['Maintenance'],
   },
 ];
@@ -152,8 +158,8 @@ function layoutFor(count: number, twoCol: boolean) {
 
 const POS: Record<number, { x: string; z: number; ry: number; s: number; op: number; zi: number }> = {
   0: { x: '0px', z: 0, ry: 0, s: 1, op: 1, zi: 30 },
-  1: { x: 'calc(var(--cw) / 2 + var(--sw) * 0.45 + 14px)', z: -70, ry: 30, s: 0.92, op: 1, zi: 20 },
-  2: { x: 'calc(var(--cw) / 2 + var(--sw) * 1 + 24px)', z: -170, ry: 42, s: 0.8, op: 0.55, zi: 10 },
+  1: { x: 'calc(var(--cw) / 2 + var(--sw) * 0.45 + 14px)', z: -70, ry: 0, s: 0.92, op: 1, zi: 20 },
+  2: { x: 'calc(var(--cw) / 2 + var(--sw) * 1 + 24px)', z: -170, ry: 0, s: 0.8, op: 0.55, zi: 10 },
 };
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -165,6 +171,8 @@ const CSS = `
 `;
 
 export default function ServicesSection() {
+  const { lang, dir } = useLanguage();
+  const t = getTranslations(lang);
   const [active, setActive] = useState(0);
   const n = serviceCategories.length;
   const twoCol = useMediaQuery('(min-width: 640px)');
@@ -193,12 +201,14 @@ export default function ServicesSection() {
   };
 
   const maxH = Math.max(...serviceCategories.map((c) => layoutFor(c.items.length, twoCol).h));
+  const activeCardH = layoutFor(serviceCategories[active].items.length, twoCol).h;
   const bottomY = TOP + maxH;
-  const sideH = Math.max(150, Math.round(maxH * 0.72));
+  const sideH = Math.max(150, Math.round((twoCol ? maxH : activeCardH) * 0.72));
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const [geo, setGeo] = useState({ spacer: 80, dx: 0 });
+  const stageH = twoCol ? bottomY + geo.spacer : TOP + activeCardH + 36;
 
   useLayoutEffect(() => {
     const sec = sectionRef.current;
@@ -214,7 +224,7 @@ export default function ServicesSection() {
         (top + LIGHT_GAP + TRI_H) / (BG_H - LIGHT_FROM_BOTTOM)
       );
       const spacer = Math.max(0, Math.round(LIGHT_FROM_BOTTOM * s + LIGHT_GAP + TRI_H - pb));
-      const dx = Math.round((LIGHT_X - BG_W / 2) * s);
+      const dx = W >= 768 ? Math.round((LIGHT_X - BG_W / 2) * s) : 0;
       setGeo((g) => (g.spacer === spacer && g.dx === dx ? g : { spacer, dx }));
     };
 
@@ -243,12 +253,73 @@ export default function ServicesSection() {
       />
 
       <div className="mx-auto mb-8 text-center md:mb-10">
-        <h2 className="text-3xl font-light tracking-tight text-black md:text-5xl">Our Services</h2>
+        <h2 className="text-3xl font-light tracking-tight text-black md:text-5xl">
+          {t.egHome.servicesTitle}
+        </h2>
       </div>
 
+      {/* Mobile: [Prev] [Active Sector] [Next] */}
+      <div className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-2 rounded-2xl border border-white/70 bg-white/60 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl md:hidden">
+        <button
+          type="button"
+          onClick={() => go(active - 1)}
+          aria-label="Previous service sector"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-black/10 bg-white text-black shadow-sm transition hover:bg-black hover:text-white"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="rtl:rotate-180"
+            aria-hidden="true"
+          >
+            <path
+              d="M12.5 4.5L7 10l5.5 5.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2.5 px-2">
+          <CatIcon cat={serviceCategories[active]} className="h-5 w-5 shrink-0" />
+          <span className="truncate text-sm font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+            {serviceCategories[active].name}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => go(active + 1)}
+          aria-label="Next service sector"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-black/10 bg-white text-black shadow-sm transition hover:bg-black hover:text-white"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="rtl:rotate-180"
+            aria-hidden="true"
+          >
+            <path
+              d="M7.5 4.5l5.5 5.5-5.5 5.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      {/* Desktop: Full Sector Tabs */}
       <div
         role="tablist"
-        className="mx-auto flex w-fit max-w-full gap-1.5 overflow-x-auto rounded-2xl border border-white/70 bg-white/50 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mx-auto hidden w-fit max-w-full gap-1.5 overflow-x-auto rounded-2xl border border-white/70 bg-white/50 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex"
       >
         {serviceCategories.map((c, i) => {
           const on = i === active;
@@ -274,6 +345,7 @@ export default function ServicesSection() {
 
       <div
         ref={carouselRef}
+        dir="ltr"
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={(e) => {
@@ -284,8 +356,8 @@ export default function ServicesSection() {
           startX.current = null;
         }}
         aria-label="Services carousel"
-        className="relative mx-auto mt-4 w-full max-w-[1440px] touch-pan-y outline-none [--cw:min(86vw,500px)] [--sw:96px] [perspective:1500px] md:[--cw:clamp(440px,40vw,600px)] md:[--sw:clamp(130px,12vw,180px)]"
-        style={{ height: `${bottomY + geo.spacer}px`, left: `${geo.dx}px` }}
+        className="relative mx-auto mt-4 w-full max-w-[1440px] touch-pan-y outline-none [--cw:min(92vw,520px)] [--sw:76px] md:[--cw:clamp(440px,40vw,600px)] md:[--sw:clamp(130px,12vw,180px)]"
+        style={{ height: `${stageH}px`, left: `${geo.dx}px` }}
       >
         {serviceCategories.map((cat, i) => {
           let o = i - active;
@@ -319,12 +391,16 @@ export default function ServicesSection() {
               }}
               className={`svc-card group/card absolute left-1/2 will-change-transform ${
                 isActive ? '' : 'cursor-pointer'
-              } ${a === 2 ? 'max-md:pointer-events-none max-md:!opacity-0' : ''}`}
+              } ${
+                a >= 1
+                  ? 'max-md:pointer-events-none max-md:!opacity-0'
+                  : ''
+              } ${a === 2 ? 'max-lg:pointer-events-none max-lg:!opacity-0' : ''}`}
               style={{
-                top: `${bottomY - cardH / 2}px`,
+                top: `${twoCol ? bottomY - cardH / 2 : TOP + cardH / 2}px`,
                 width: isActive ? 'var(--cw)' : 'var(--sw)',
                 height: `${cardH}px`,
-                transform: `translate(-50%, -50%) translateX(calc(${sign} * (${p.x}))) translateZ(${p.z}px) rotateY(${sign * p.ry}deg) scale(${p.s})`,
+                transform: `translate(-50%, -50%) translateX(calc(${sign} * (${p.x}))) scale(${p.s})`,
                 opacity: hidden ? 0 : p.op,
                 zIndex: p.zi,
                 pointerEvents: hidden ? 'none' : 'auto',
@@ -347,6 +423,7 @@ export default function ServicesSection() {
                 </div>
 
                 <div
+                  dir={dir}
                   className="absolute inset-0 flex flex-col transition-opacity duration-500"
                   style={{
                     padding: `${PAD}px`,
@@ -404,7 +481,7 @@ export default function ServicesSection() {
                                 <path d="M2 7.5l3 3 7-7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                               <span className="line-clamp-2 leading-tight">{name}</span>
-                              <span className="ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-full border border-black/15 bg-white/50 text-[10px] opacity-0 transition-all duration-300 group-hover:border-black group-hover:bg-black group-hover:text-white group-hover:opacity-100">
+                              <span className="ms-auto grid h-6 w-6 shrink-0 place-items-center rounded-full border border-black/15 bg-white/50 text-[10px] opacity-0 transition-all duration-300 rtl:-scale-x-100 group-hover:border-black group-hover:bg-black group-hover:text-white group-hover:opacity-100">
                                 ↗
                               </span>
                             </div>
@@ -424,10 +501,12 @@ export default function ServicesSection() {
                       className="group/more relative flex shrink-0 items-center justify-between gap-3 overflow-hidden rounded-xl border border-black bg-black px-4 text-white shadow-[0_10px_26px_rgba(0,0,0,0.28)] transition-all duration-500 hover:bg-white hover:text-black md:px-5"
                     >
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-white/60 transition-colors duration-500 group-hover/more:text-black/60">
+                        <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-white/60 transition-colors duration-500 group-hover/more:text-black/60 rtl:tracking-normal">
                           {remaining > 0 ? `+${remaining} more` : `${total} ${total === 1 ? 'service' : 'services'}`}
                         </span>
-                        <span className="mt-0.5 block truncate text-base font-light tracking-tight">View More</span>
+                        <span className="mt-0.5 block truncate text-base font-light tracking-tight">
+                          {t.egHome.servicesViewMore}
+                        </span>
                       </span>
 
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white text-white transition-all duration-500 group-hover/more:border-black group-hover/more:bg-black group-hover/more:text-white">
@@ -436,7 +515,7 @@ export default function ServicesSection() {
                           height="16"
                           viewBox="0 0 20 20"
                           fill="none"
-                          className="transition-transform duration-500 group-hover/more:translate-x-0.5"
+                          className="transition-transform duration-500 group-hover/more:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/more:-translate-x-0.5"
                           aria-hidden="true"
                         >
                           <path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

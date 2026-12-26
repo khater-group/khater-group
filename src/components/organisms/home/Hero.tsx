@@ -14,7 +14,9 @@ import Link from 'next/link';
 import { gsap } from 'gsap';
 import groupMarkMain from '@/assets/logos/khater-mark-main.png';
 import groupMarkTriangle from '@/assets/logos/khater-mark-triangle.png';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DIVISIONS } from '@/constants/site';
+import { getTranslations } from '@/constants/translations';
 import { resolveAssetSrc } from '@/lib/assets';
 import sport from '@/assets/hero/khater-sport.jpg';
 import play from '@/assets/hero/khater-play.jpg';
@@ -57,9 +59,13 @@ const repeatSectorSpinAfterPause = (
 };
 
 export default function Hero() {
+  const { lang } = useLanguage();
+  const t = getTranslations(lang);
+  const isAr = lang === 'ar';
   const [active, setActive] = useState(0);
   const [sessionKey, setSessionKey] = useState(0);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const imageRefs = useRef<Array<HTMLImageElement | null>>([]);
   const groupMarkMainRef = useRef<HTMLImageElement | null>(null);
   const groupMarkTriangleRef = useRef<HTMLImageElement | null>(null);
@@ -345,6 +351,22 @@ export default function Hero() {
     };
   }, [active, sessionKey]);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    nav.scrollTo({ left: 0, behavior: 'smooth' });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const items = Array.from(nav.children);
+    if (items.length === 0) return;
+
+    gsap.fromTo(
+      items,
+      { x: isAr ? -44 : 44, opacity: 0.72 },
+      { x: 0, opacity: 1, duration: 0.55, stagger: 0.035, ease: 'power3.out', clearProps: 'transform,opacity' }
+    );
+  }, [active, isAr]);
+
   useEffect(() => () => {
     sectorSpinTweenRef.current?.kill();
     activeTimelineRef.current?.kill();
@@ -400,7 +422,7 @@ export default function Hero() {
     <section
       ref={sectionRef}
       aria-label="Khater Group main hero. Scroll to move between sector images."
-      className="relative isolate h-svh min-h-[720px] touch-none overflow-hidden bg-brand-black text-white"
+      className="relative isolate h-[90svh] min-h-[540px] touch-none overflow-hidden bg-brand-black text-white sm:h-svh sm:min-h-[640px] md:min-h-[720px]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
@@ -448,16 +470,16 @@ export default function Hero() {
           />
         </div>
 
-        <h1 className="mt-[1.4vw] text-[clamp(34px,3.7vw,76px)] font-semibold leading-none tracking-[-0.04em]">
-          Khater Group
+        <h1 className="mt-[1.4vw] text-[clamp(34px,3.7vw,76px)] font-semibold leading-none tracking-[-0.04em] rtl:tracking-normal">
+          {t.egHome.heroBrand}
         </h1>
 
-        <p className="mt-[2.4vw] max-w-[90vw] text-[clamp(10px,1.1vw,22px)] font-medium uppercase tracking-[0.36em] text-white/85 md:mt-[2.6vw]">
-          One Group. Five Specialized Sectors.
+        <p className="mt-[2.4vw] max-w-[90vw] text-[clamp(10px,1.1vw,22px)] font-medium uppercase tracking-[0.36em] text-white/85 rtl:tracking-normal md:mt-[2.6vw]">
+          {t.egHome.heroSlogan}
         </p>
       </div>
 
-      <div className="absolute inset-x-0 bottom-[17.5svh] z-10 flex justify-center md:bottom-[18.5svh]">
+      <div className="absolute inset-x-0 bottom-[21.5svh] z-10 flex justify-center sm:bottom-[19svh] md:bottom-[18.5svh]">
         <button
           type="button"
           onClick={() => moveSlide(1)}
@@ -472,44 +494,53 @@ export default function Hero() {
 
       <div className="absolute inset-x-0 bottom-[7svh] flex justify-center px-4 md:px-6">
         <nav
+          ref={navRef}
           aria-label="Our sectors"
-          className="flex w-full max-w-[1140px] overflow-x-auto rounded-full border border-white/30 bg-gradient-to-b from-white/10 to-black/40 px-3 py-4 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-0"
+          className="flex w-full max-w-[1140px] overflow-x-auto rounded-full border border-white/30 bg-gradient-to-b from-white/10 to-black/40 px-4 py-4 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-5"
         >
-          {DIVISIONS.map((division, index) => (
-            <Link
-              key={division.slug}
-              href={`/businesses/${division.slug}`}
-              className={`group flex shrink-0 items-center justify-center gap-3 px-6 transition-opacity hover:opacity-80 lg:flex-1 lg:px-4 ${
-                index > 0 ? 'border-l border-white/15' : ''
-              }`}
-            >
-              <span className="relative block h-9 w-9 shrink-0" aria-hidden="true">
-                <img
-                  ref={(element) => {
-                    sectorMarkRefs.current[index] = element;
-                  }}
-                  src={resolveAssetSrc(division.markMain)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain"
-                  style={{ transformOrigin: '50% 50%', willChange: 'transform' }}
-                />
-                <img
-                  src={resolveAssetSrc(division.markTriangle)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain"
-                />
-              </span>
-              <span className="text-[17px] font-semibold leading-[1.05] tracking-[-0.02em]">
-                Khater
-                <br />
-                {division.name}
-              </span>
-            </Link>
-          ))}
+          {DIVISIONS.map((_, offset) => {
+            const divisionIndex = (active + offset) % DIVISIONS.length;
+            const division = DIVISIONS[divisionIndex];
+            const fullName =
+              t.nav.divisions[division.slug as keyof typeof t.nav.divisions] ??
+              `Khater ${division.name}`;
+            const [firstWord, ...restWords] = fullName.split(' ');
+            return (
+              <Link
+                key={division.slug}
+                href={`/businesses/${division.slug}`}
+                className={`group flex shrink-0 items-center justify-start gap-3 ps-4 pe-7 transition-opacity hover:opacity-80 lg:flex-1 lg:justify-start lg:ps-5 lg:pe-6 ${
+                  offset > 0 ? 'border-s border-white/15' : ''
+                }`}
+              >
+                <span className="relative block h-9 w-9 shrink-0" aria-hidden="true">
+                  <img
+                    ref={(element) => {
+                      sectorMarkRefs.current[divisionIndex] = element;
+                    }}
+                    src={resolveAssetSrc(division.markMain)}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-contain"
+                    style={{ transformOrigin: '50% 50%', willChange: 'transform' }}
+                  />
+                  <img
+                    src={resolveAssetSrc(division.markTriangle)}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                </span>
+                <span className="whitespace-nowrap text-[17px] font-semibold leading-[1.05] tracking-[-0.02em] rtl:tracking-normal">
+                  {isAr ? firstWord : 'Khater'}
+                  <br />
+                  {isAr ? restWords.join(' ') : division.name}
+                </span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
-      <div className="pointer-events-none absolute bottom-[2.2svh] right-6 z-10 text-[10px] tracking-[0.22em] text-white/65 md:right-12">
+      <div className="pointer-events-none absolute bottom-[2.2svh] end-6 z-10 text-[10px] tracking-[0.22em] text-white/65 md:end-12">
         {String(active + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
       </div>
     </section>

@@ -1,7 +1,16 @@
-import Link from 'next/link';
+import { getTranslations } from '@/constants/translations';
+import { getServerLang } from '@/lib/i18n-server';
 import NetworkHeroClient from './NetworkHeroClient';
 
-export default function AboutSection() {
+const CATALOG_PATHS = {
+  en: '/catalogs/khater-catalog-en.pdf',
+  ar: '/catalogs/khater-catalog-ar.pdf',
+} as const;
+
+export default async function AboutSection() {
+  const lang = await getServerLang();
+  const t = getTranslations(lang);
+
   return (
     <section
       id="about"
@@ -13,9 +22,9 @@ export default function AboutSection() {
         <div className="max-w-[560px]">
           <h2
             id="about-heading"
-            className="text-4xl font-medium leading-none tracking-[-0.04em] md:text-5xl"
+            className="text-4xl font-medium leading-none tracking-[-0.04em] rtl:tracking-normal md:text-5xl"
           >
-            With over
+            {t.egHome.aboutLead}
           </h2>
 
           <div className="mt-5 flex items-end gap-5 border-b border-white/20 pb-8">
@@ -24,37 +33,30 @@ export default function AboutSection() {
             </span>
 
             <p className="max-w-[240px] pb-2 text-base leading-6 text-white/70 md:pb-3 md:text-lg md:leading-7">
-              years of proven success in every governorate in Egypt.
+              {t.egHome.aboutYearsDesc}
             </p>
           </div>
 
           <div className="mt-8 space-y-5 text-base leading-7 text-white/70 md:text-lg md:leading-8">
-            <p>
-              Khater Sports is a leading provider of comprehensive sports facility
-              solutions in Egypt and the region. Established in 1987, we are driven by
-              a passion for sport and a commitment to building a healthier and more
-              active future.
-            </p>
+            <p>{t.egHome.aboutP1}</p>
 
-            <p>
-              From sports environments to play spaces, landscapes, technology and
-              aquatics, our businesses work across different needs with a shared
-              commitment to quality and performance.
-            </p>
+            <p>{t.egHome.aboutP2}</p>
           </div>
 
-          <Link
-            href="/about"
-            className="group mt-9 inline-flex items-center gap-5 border-b border-white/70 pb-3 text-sm font-semibold uppercase tracking-[0.14em] transition-colors hover:text-white/65"
+          <a
+            href={CATALOG_PATHS[lang]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-9 inline-flex items-center gap-5 border-b border-white/70 pb-3 text-sm font-semibold uppercase tracking-[0.14em] transition-colors hover:text-white/65 rtl:tracking-normal"
           >
-            Discover Khater Group
+            {t.egHome.aboutCta}
             <span
               aria-hidden="true"
-              className="text-xl transition-transform duration-300 group-hover:translate-x-1"
+              className="inline-block text-xl transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
             >
               →
             </span>
-          </Link>
+          </a>
         </div>
 
         {/* Network hero interactive diagram */}

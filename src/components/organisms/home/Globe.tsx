@@ -14,10 +14,10 @@ const LOCATIONS = [
 ];
 
 const ORBITS = [
-  { color: '#DE1F26', r: 1.62, tiltZ: 0.55, rotY: 0.3, speed: 0.34, phase: 0.4 },
-  { color: '#DF72E8', r: 1.7, tiltZ: 0.2, rotY: -0.5, speed: -0.28, phase: 2.1 },
-  { color: '#8DC85B', r: 1.5, tiltZ: -0.35, rotY: 0.9, speed: 0.4, phase: 4.0 },
-  { color: '#6481BD', r: 1.58, tiltZ: -0.1, rotY: 0.1, speed: -0.3, phase: 1.2 },
+  { color: '#DE1F26', r: 1.28, tiltZ: 0.55, rotY: 0.3, speed: 0.34, phase: 0.4 },
+  { color: '#DF72E8', r: 1.34, tiltZ: 0.2, rotY: -0.5, speed: -0.28, phase: 2.1 },
+  { color: '#8DC85B', r: 1.22, tiltZ: -0.35, rotY: 0.9, speed: 0.4, phase: 4.0 },
+  { color: '#6481BD', r: 1.26, tiltZ: -0.1, rotY: 0.1, speed: -0.3, phase: 1.2 },
 ];
 
 function latLonToVec3(lat: number, lon: number, r: number) {
@@ -243,7 +243,7 @@ function init(mount: HTMLDivElement, earthTex: THREE.Texture) {
       })
     );
     const glow = new THREE.Sprite(glowMat);
-    glow.scale.setScalar(0.2);
+    glow.scale.setScalar(0.16);
     const coreMat = track(
       new THREE.SpriteMaterial({
         map: glowTex,
@@ -254,7 +254,7 @@ function init(mount: HTMLDivElement, earthTex: THREE.Texture) {
       })
     );
     const core = new THREE.Sprite(coreMat);
-    core.scale.setScalar(0.065);
+    core.scale.setScalar(0.055);
     ringGroup.add(glow, core);
 
     return { ...o, glow, core };
@@ -267,6 +267,7 @@ function init(mount: HTMLDivElement, earthTex: THREE.Texture) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < 640 ? 38 : 34;
+    world.scale.setScalar(0.975);
     camera.updateProjectionMatrix();
   };
   resize();

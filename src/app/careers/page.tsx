@@ -7,6 +7,8 @@ import CareerOpenings from '@/components/organisms/careers/CareerOpenings';
 import CareersMetricsBar from '@/components/organisms/careers/CareersMetricsBar';
 import { CareersModalProvider } from '@/components/organisms/careers/CareersModalProvider';
 import CareerTalentPoolBanner from '@/components/organisms/careers/CareerTalentPoolBanner';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -22,7 +24,10 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function CareersPage() {
+export default async function CareersPage() {
+  const lang = await getServerLang();
+  const c = getPageCopy(lang).careersPage;
+
   return (
     <CareersModalProvider>
       <JsonLd
@@ -35,8 +40,8 @@ export default function CareersPage() {
         <PageBanner
           image={careersBanner}
           eyebrow="Careers at Khater"
-          title="Build Landmark Infrastructure With Us"
-          description="Join the engineers, architects, and planners executing Egypt and the region’s most ambitious sports complexes, aquatic centers, and urban landscapes."
+          title={c.bannerTitle}
+          description={c.bannerDesc}
           breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'Careers' }]}
           height="md"
           grayscale={false}

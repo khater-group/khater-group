@@ -3,6 +3,8 @@ import partnersBanner from '@/assets/banners/news-clients.png';
 import JsonLd from '@/components/atoms/JsonLd';
 import PageBanner from '@/components/molecules/PageBanner';
 import GlobalPartnersSection from '@/components/organisms/news-clients/GlobalPartnersSection';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -21,7 +23,10 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  const lang = await getServerLang();
+  const c = getPageCopy(lang).partnersPage;
+
   return (
     <>
       <JsonLd
@@ -35,8 +40,8 @@ export default function PartnersPage() {
       <PageBanner
         image={partnersBanner}
         eyebrow="About Us · Global Alliances"
-        title="Partners & Brands"
-        description="Direct partnerships with 12+ tier-one European and American manufacturers powering every division of Khater Group."
+        title={c.bannerTitle}
+        description={c.bannerDesc}
         breadcrumbs={[
           { label: 'Home', to: '/eg' },
           { label: 'About Us', to: '/about' },

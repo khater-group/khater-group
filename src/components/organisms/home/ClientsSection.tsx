@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react';
 import { CLIENTS_DATA } from '@/constants/clientsData';
+import { getTranslations } from '@/constants/translations';
 import {
   ClientTileTrigger,
   ClientsModalProvider,
 } from '@/components/organisms/home/ClientsModalProvider';
 import { resolveAssetSrc } from '@/lib/assets';
+import { getServerLang } from '@/lib/i18n-server';
 import type { ClientProfile } from '@/types/clients';
 
 const ROWS = [
@@ -50,7 +52,10 @@ function MarqueeRow({
   duration: number;
 }) {
   return (
-    <div className="group/row relative overflow-hidden py-3 [-webkit-mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
+    <div
+      dir="ltr"
+      className="group/row relative overflow-hidden py-3 [-webkit-mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
+    >
       <ul
         className={`flex w-max will-change-transform group-hover/row:[animation-play-state:paused] motion-reduce:animate-none ${anim}`}
         style={{ '--marquee-duration': `${duration}s` } as CSSProperties}
@@ -66,7 +71,9 @@ function MarqueeRow({
   );
 }
 
-export default function ClientsSection() {
+export default async function ClientsSection() {
+  const lang = await getServerLang();
+  const t = getTranslations(lang);
   const per = Math.ceil(CLIENTS_DATA.length / ROWS.length);
   const rows = ROWS.map((r, i) => ({
     ...r,
@@ -87,25 +94,25 @@ export default function ClientsSection() {
 
         <div className="mx-auto mb-10 px-6 text-center md:mb-14">
           <h2 className="text-3xl font-light tracking-tight text-black sm:text-4xl md:text-5xl">
-            Our Clients
+            {t.egHome.clientsTitle}
           </h2>
 
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#5B5B5B] md:text-base">
-            Clubs, universities, developers and global brands rely on Khater Group to build their sports and leisure spaces.
+            {t.egHome.clientsDesc}
           </p>
 
           <div className="mt-7 inline-flex items-center gap-4 rounded-2xl border border-black/10 bg-white/80 px-6 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.06)] backdrop-blur-xl">
             <span className="text-3xl font-light tracking-tight md:text-4xl">{CLIENTS_DATA.length}+</span>
             <span className="h-8 w-px bg-black/15" />
-            <span className="text-left text-[11px] font-medium uppercase leading-tight tracking-[0.2em] text-[#5B5B5B]">
-              Clients &amp;
+            <span className="text-start text-[11px] font-medium uppercase leading-tight tracking-[0.2em] text-[#5B5B5B] rtl:tracking-normal">
+              {t.egHome.clientsCountLabel1}
               <br />
-              Partners
+              {t.egHome.clientsCountLabel2}
             </span>
           </div>
 
-          <p className="mt-3 text-[11px] font-medium tracking-[0.16em] text-neutral-400 uppercase">
-            Select any partner logo to explore delivered projects
+          <p className="mt-3 text-[11px] font-medium tracking-[0.16em] text-neutral-400 uppercase rtl:tracking-normal">
+            {t.egHome.clientsHint}
           </p>
         </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 const WHATSAPP_NUMBER = '201288439737';
 
@@ -29,6 +30,8 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
 }
 
 export default function WhatsAppChat() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [topic, setTopic] = useState(topics[topics.length - 1]);
@@ -59,13 +62,13 @@ export default function WhatsAppChat() {
   };
 
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="pointer-events-none fixed bottom-5 end-5 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:end-6">
       <div
         ref={panelRef}
         role="dialog"
         aria-label="Chat with Khater Group"
         aria-hidden={!open}
-        className={`w-[calc(100vw-2.5rem)] max-w-[22rem] origin-bottom-right overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] transition duration-300 ${
+        className={`w-[calc(100vw-2.5rem)] max-w-[22rem] origin-bottom-right rtl:origin-bottom-left overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] transition duration-300 ${
           open
             ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none translate-y-4 scale-95 opacity-0'
@@ -76,10 +79,12 @@ export default function WhatsAppChat() {
             <WhatsAppIcon size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold leading-tight">Khater Group</p>
+            <p className="text-sm font-semibold leading-tight">
+              {isAr ? 'مجموعة خاطر' : 'Khater Group'}
+            </p>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/60">
               <span className="h-1.5 w-1.5 rounded-full bg-[#25D366]" />
-              Typically replies within minutes
+              {isAr ? 'نرد عادةً خلال دقائق' : 'Typically replies within minutes'}
             </p>
           </div>
           <button
@@ -93,14 +98,15 @@ export default function WhatsAppChat() {
         </div>
 
         <form onSubmit={handleSend} className="space-y-4 bg-[#f5f5f4] p-5">
-          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm leading-6 text-neutral-700 shadow-sm">
-            Hi there 👋 How can we help you today? Pick a service and send us a
-            message, and we’ll continue the conversation on WhatsApp.
+          <div className="max-w-[85%] rounded-2xl rounded-ts-sm bg-white px-4 py-3 text-sm leading-6 text-neutral-700 shadow-sm">
+            {isAr
+              ? 'أهلاً بك 👋 كيف يمكننا مساعدتك اليوم؟ اختر القطاع وأرسل رسالتك وسنتابع معك عبر واتساب.'
+              : 'Hi there 👋 How can we help you today? Pick a service and send us a message, and we’ll continue the conversation on WhatsApp.'}
           </div>
 
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
-              I’m interested in
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 rtl:tracking-normal">
+              {isAr ? 'أنا مهتم بـ' : 'I’m interested in'}
             </p>
             <div className="flex flex-wrap gap-2">
               {topics.map((t) => (
@@ -124,14 +130,14 @@ export default function WhatsAppChat() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name (optional)"
+            placeholder={isAr ? 'اسمك (اختياري)' : 'Your name (optional)'}
             className="w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-neutral-800 outline-none transition placeholder:text-neutral-400 focus:border-black/40"
           />
 
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Write your message..."
+            placeholder={isAr ? 'اكتب رسالتك...' : 'Write your message...'}
             rows={3}
             className="w-full resize-none rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-neutral-800 outline-none transition placeholder:text-neutral-400 focus:border-black/40"
           />
@@ -140,8 +146,8 @@ export default function WhatsAppChat() {
             type="submit"
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1fb957] active:scale-[0.99]"
           >
-            <Send size={16} />
-            Continue on WhatsApp
+            <Send size={16} className="rtl:-scale-x-100" />
+            {isAr ? 'المتابعة عبر واتساب' : 'Continue on WhatsApp'}
           </button>
         </form>
       </div>

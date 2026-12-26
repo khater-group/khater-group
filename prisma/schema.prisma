@@ -41,3 +41,63 @@ model Project {
   @@index([featured])
   @@index([sortOrder])
 }
+
+model Championship {
+  id          String   @id @db.VarChar(120)
+  name        String   @db.VarChar(255)
+  year        String   @db.VarChar(100)
+  logo        String   @db.Text
+  darkSurface Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model ContactInquiry {
+  id           String   @id @default(cuid()) @db.VarChar(60)
+  ticketNumber String   @unique @db.VarChar(40)
+  division     String   @db.VarChar(60)
+  fullName     String   @db.VarChar(255)
+  company      String   @db.VarChar(255)
+  email        String   @db.VarChar(255)
+  countryCode  String   @db.VarChar(20)
+  phone        String   @db.VarChar(60)
+  location     String   @db.VarChar(255)
+  timeline     String   @db.VarChar(120)
+  projectScope String   @db.VarChar(255)
+  message      String   @db.Text
+  attachments  Json
+  status       String   @default("new") @db.VarChar(30)
+  emailSent    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model KsaProject {
+  id            String   @id @db.VarChar(120)
+  name          String   @db.VarChar(255)
+  nameAr        String?  @db.VarChar(255)
+  logo          String?  @db.Text
+  cover         String?  @db.Text
+  gallery       Json
+  location      String?  @db.VarChar(255)
+  locationAr    String?  @db.VarChar(255)
+  category      String?  @db.VarChar(255)
+  categoryAr    String?  @db.VarChar(255)
+  description   String?  @db.Text
+  descriptionAr String?  @db.Text
+  status        String   @default("completed") @db.VarChar(40)
+  statusLabel   String?  @db.VarChar(120)
+  statusLabelAr String?  @db.VarChar(120)
+  disciplines   Json
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([sortOrder])
+}

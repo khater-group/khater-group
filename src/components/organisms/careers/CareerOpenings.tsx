@@ -11,11 +11,17 @@ import {
   MapPin,
   Search,
 } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import {
   DEPARTMENTS_FILTER,
   DIVISIONS_FILTER,
   JOB_OPENINGS,
 } from '@/constants/careersData';
+import {
+  DEPARTMENTS_FILTER_AR,
+  DIVISIONS_FILTER_AR,
+  localizeJob,
+} from '@/constants/careersTranslations';
 import { useCareersModal } from './CareersModalProvider';
 
 const DIVISION_COLORS: Record<string, string> = {
@@ -28,6 +34,8 @@ const DIVISION_COLORS: Record<string, string> = {
 };
 
 export default function CareerOpenings() {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const { openApplyModal } = useCareersModal();
   const [selectedDivision, setSelectedDivision] = useState('all');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
@@ -73,37 +81,58 @@ export default function CareerOpenings() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#B3B3B3]/40 pb-10 md:flex-row md:items-end">
           <div>
             <h2 className="text-3xl font-normal tracking-tight text-black sm:text-4xl">
-              Open Positions <span className="font-medium text-[#5B5B5B]">Across Khater</span>
+              {isAr ? (
+                <>
+                  الوظائف المتاحة <span className="font-medium text-[#5B5B5B]">في مجموعة خاطر</span>
+                </>
+              ) : (
+                <>
+                  Open Positions <span className="font-medium text-[#5B5B5B]">Across Khater</span>
+                </>
+              )}
             </h2>
             <p className="mt-3 max-w-2xl text-base font-light leading-relaxed text-[#5B5B5B]">
-              Join our engineering offices, on-site construction operations, or corporate leadership.
-              Filter by division or discipline to find the role suited to your expertise.
+              {isAr
+                ? 'انضم إلى مكاتبنا الهندسية أو فرق التنفيذ الميداني أو الإدارة التنفيذية. قم بالتصفية حسب القطاع أو التخصص للعثور على الوظيفة المناسبة لخبرتك.'
+                : 'Join our engineering offices, on-site construction operations, or corporate leadership. Filter by division or discipline to find the role suited to your expertise.'}
             </p>
           </div>
 
           <div className="shrink-0 font-mono text-sm text-[#5B5B5B]">
-            SHOWING <span className="font-semibold text-black">{filteredJobs.length}</span> POSITIONS
+            {isAr ? (
+              <>
+                عرض <span className="font-semibold text-black">{filteredJobs.length}</span> وظيفة
+              </>
+            ) : (
+              <>
+                SHOWING <span className="font-semibold text-black">{filteredJobs.length}</span> POSITIONS
+              </>
+            )}
           </div>
         </div>
 
         <div className="mt-8 space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="relative md:col-span-2">
-              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+              <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by job title, skill (e.g. AutoCAD, Civil, BOQ, MEP), or location..."
-                className="w-full border border-[#B3B3B3]/50 bg-[#FAFAFA] py-3.5 pl-11 pr-4 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none"
+                placeholder={
+                  isAr
+                    ? 'ابحث بالمسمى الوظيفي، المهارة (AutoCAD، مدني، BOQ، MEP)، أو الموقع...'
+                    : 'Search by job title, skill (e.g. AutoCAD, Civil, BOQ, MEP), or location...'
+                }
+                className="w-full border border-[#B3B3B3]/50 bg-[#FAFAFA] py-3.5 ps-11 pe-4 text-sm text-black placeholder:text-[#8E8E8E] transition-colors focus:border-black focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8E8E8E] hover:text-black"
+                  className="absolute end-4 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8E8E8E] hover:text-black"
                 >
-                  CLEAR
+                  {isAr ? 'مسح' : 'CLEAR'}
                 </button>
               )}
             </div>
@@ -117,7 +146,7 @@ export default function CareerOpenings() {
               >
                 {DEPARTMENTS_FILTER.map((dept) => (
                   <option key={dept.id} value={dept.id}>
-                    {dept.label}
+                    {isAr ? DEPARTMENTS_FILTER_AR[dept.id] ?? dept.label : dept.label}
                   </option>
                 ))}
               </select>
@@ -125,8 +154,8 @@ export default function CareerOpenings() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <span className="mr-2 hidden font-mono text-xs uppercase tracking-wider text-[#737373] sm:inline">
-              Sector:
+            <span className="me-2 hidden font-mono text-xs uppercase tracking-wider text-[#737373] rtl:tracking-normal sm:inline">
+              {isAr ? 'القطاع:' : 'Sector:'}
             </span>
             {DIVISIONS_FILTER.map((div) => {
               const isActive = selectedDivision === div.id;
@@ -149,7 +178,7 @@ export default function CareerOpenings() {
                       style={{ backgroundColor: dotColor }}
                     />
                   )}
-                  {div.label}
+                  {isAr ? DIVISIONS_FILTER_AR[div.id] ?? div.label : div.label}
                 </button>
               );
             })}
@@ -159,20 +188,23 @@ export default function CareerOpenings() {
         <div className="mt-10 space-y-5">
           {filteredJobs.length === 0 ? (
             <div className="border border-dashed border-[#B3B3B3] bg-[#FAFAFA] p-12 text-center">
-              <p className="text-lg font-medium text-black">No positions match your current filter.</p>
+              <p className="text-lg font-medium text-black">
+                {isAr ? 'لا توجد وظائف مطابقة لبحثك الحالي.' : 'No positions match your current filter.'}
+              </p>
               <p className="mt-2 text-sm text-[#737373]">
-                Try adjusting your search terms or clearing the active filters.
+                {isAr ? 'جرّب تعديل كلمات البحث أو إعادة ضبط الفلاتر.' : 'Try adjusting your search terms or clearing the active filters.'}
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-5 inline-flex items-center gap-2 border border-black bg-white px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-black transition-colors hover:bg-black hover:text-white"
+                className="mt-5 inline-flex items-center gap-2 border border-black bg-white px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-black transition-colors hover:bg-black hover:text-white rtl:tracking-normal"
               >
-                Reset All Filters
+                {isAr ? 'إعادة ضبط الفلاتر' : 'Reset All Filters'}
               </button>
             </div>
           ) : (
-            filteredJobs.map((job) => {
+            filteredJobs.map((rawJob) => {
+              const job = localizeJob(rawJob, lang);
               const isExpanded = expandedJobId === job.id;
               const brandColor = DIVISION_COLORS[job.division] || '#000000';
 
@@ -214,7 +246,7 @@ export default function CareerOpenings() {
                       </h3>
                       <div className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-[#5B5B5B]">
                         <Briefcase className="h-3.5 w-3.5 text-black" />
-                        <span>Experience: {job.experience}</span>
+                        <span>{isAr ? 'الخبرة:' : 'Experience:'} {job.experience}</span>
                       </div>
                     </div>
 
@@ -223,8 +255,8 @@ export default function CareerOpenings() {
                     </p>
 
                     <div className="mt-4 border-t border-[#B3B3B3]/20 pt-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-black">
-                        Core Scope &amp; Deliverables:
+                      <p className="text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                        {isAr ? 'المهام الأساسية:' : 'Core Scope & Deliverables:'}
                       </p>
                       <ul className="mt-2.5 grid grid-cols-1 gap-2 text-xs text-[#5B5B5B] md:grid-cols-2">
                         {job.responsibilities.slice(0, 4).map((resp, idx) => (
@@ -240,16 +272,16 @@ export default function CareerOpenings() {
                       <button
                         type="button"
                         onClick={() => toggleExpand(job.id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#5B5B5B] transition-colors hover:text-black"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#5B5B5B] transition-colors hover:text-black rtl:tracking-normal"
                       >
                         {isExpanded ? (
                           <>
-                            <span>Hide Details &amp; Requirements</span>
+                            <span>{isAr ? 'إخفاء التفاصيل والمتطلبات' : 'Hide Details & Requirements'}</span>
                             <ChevronUp className="h-3.5 w-3.5" />
                           </>
                         ) : (
                           <>
-                            <span>View Full Job Specifications</span>
+                            <span>{isAr ? 'عرض المواصفات الوظيفية كاملة' : 'View Full Job Specifications'}</span>
                             <ChevronDown className="h-3.5 w-3.5" />
                           </>
                         )}
@@ -259,10 +291,10 @@ export default function CareerOpenings() {
                         <button
                           type="button"
                           onClick={() => openApplyModal(job)}
-                          className="inline-flex items-center gap-2 bg-black px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B]"
+                          className="inline-flex items-center gap-2 bg-black px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B] rtl:tracking-normal"
                         >
-                          <span>Apply For This Role</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <span>{isAr ? 'قدّم على هذه الوظيفة' : 'Apply For This Role'}</span>
+                          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                         </button>
                       </div>
                     </div>
@@ -271,8 +303,8 @@ export default function CareerOpenings() {
                   {isExpanded && (
                     <div className="animate-fade-in space-y-6 border-t border-[#B3B3B3]/40 bg-[#FAFAFA] p-6 sm:p-8">
                       <div>
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black">
-                          Role Overview
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                          {isAr ? 'نبذة عن الوظيفة' : 'Role Overview'}
                         </h4>
                         <p className="mt-2 text-sm font-light leading-relaxed text-[#5B5B5B]">
                           {job.overview}
@@ -280,8 +312,8 @@ export default function CareerOpenings() {
                       </div>
 
                       <div>
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black">
-                          Comprehensive Responsibilities
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                          {isAr ? 'المسؤوليات التفصيلية' : 'Comprehensive Responsibilities'}
                         </h4>
                         <ul className="mt-2.5 space-y-2 text-xs text-[#5B5B5B] sm:text-sm">
                           {job.responsibilities.map((item, idx) => (
@@ -296,8 +328,8 @@ export default function CareerOpenings() {
                       </div>
 
                       <div>
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black">
-                          Required Qualifications &amp; Technical Skills
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-black rtl:tracking-normal">
+                          {isAr ? 'المؤهلات والمهارات المطلوبة' : 'Required Qualifications & Technical Skills'}
                         </h4>
                         <ul className="mt-2.5 space-y-2 text-xs text-[#5B5B5B] sm:text-sm">
                           {job.qualifications.map((item, idx) => (
@@ -313,10 +345,10 @@ export default function CareerOpenings() {
                         <button
                           type="button"
                           onClick={() => openApplyModal(job)}
-                          className="inline-flex items-center gap-2 bg-black px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B]"
+                          className="inline-flex items-center gap-2 bg-black px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#5B5B5B] rtl:tracking-normal"
                         >
-                          <span>Submit Application For {job.title}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <span>{isAr ? `تقديم طلب لـ ${job.title}` : `Submit Application For ${job.title}`}</span>
+                          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                         </button>
                       </div>
                     </div>

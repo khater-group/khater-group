@@ -7,6 +7,8 @@ import AmaalaSpotlightSection from '@/components/organisms/news-clients/AmaalaSp
 import ClientSectorsSection from '@/components/organisms/news-clients/ClientSectorsSection';
 import NewsMilestonesSection from '@/components/organisms/news-clients/NewsMilestonesSection';
 import RegionalPresenceSection from '@/components/organisms/news-clients/RegionalPresenceSection';
+import { getPageCopy } from '@/constants/pagesTranslations';
+import { getServerLang } from '@/lib/i18n-server';
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -23,7 +25,10 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-export default function NewsClientsPage() {
+export default async function NewsClientsPage() {
+  const lang = await getServerLang();
+  const c = getPageCopy(lang).newsClientsPage;
+
   return (
     <>
       <JsonLd
@@ -36,8 +41,8 @@ export default function NewsClientsPage() {
       <PageBanner
         image={newsClientsBanner}
         eyebrow="News & Clients"
-        title="Global Alliances. Landmark Milestones."
-        description="From Saudi Vision 2030 destinations with Red Sea Global to 40+ years of landmark venues and 36+ institutional clients across Egypt and MENA."
+        title={c.bannerTitle}
+        description={c.bannerDesc}
         breadcrumbs={[{ label: 'Home', to: '/eg' }, { label: 'News & Clients' }]}
         zoom
       />
